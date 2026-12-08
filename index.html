@@ -38,14 +38,26 @@ nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height
 nav .me{font-weight:400;letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
 nav a.l{text-decoration:none;color:var(--mut);font-size:15px;padding:10px 0}
 nav a.l:hover,nav a.l:focus-visible{color:var(--ink)}
+.dd{position:relative}
+.dd>button{all:unset;cursor:pointer;color:var(--mut);font-size:15px;padding:10px 0;display:inline-flex;align-items:center;gap:6px}
+.dd>button:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.dd>button:hover,.dd>button:focus-visible,.dd.open>button{color:var(--ink)}
+.dd>button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.dd ul{display:none;position:absolute;top:100%;left:-16px;z-index:6;list-style:none;margin:0;padding:6px 0;min-width:300px;background:var(--bg);border:1px solid var(--hair);border-top:3px solid var(--sage2);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dd.open ul{display:block}
+@media(hover:hover){.dd:hover ul,.dd:focus-within ul{display:block}}
+.dd ul a{display:block;padding:10px 16px;text-decoration:none;font-size:15px;font-weight:700;color:var(--ink)}
+.dd ul a span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.dd ul a:hover,.dd ul a:focus-visible{background:var(--tint)}
+@media(max-width:600px){.dd>button{font-size:14px}.dd ul{position:fixed;left:16px;right:16px;top:auto;min-width:0}}
 .hero{border-top:6px solid var(--sage)}
-.top{display:grid;grid-template-columns:clamp(140px,16vw,200px) minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.top{display:grid;grid-template-columns:clamp(140px,16vw,200px) minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:start}
 .shot{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;background:var(--tint);border-bottom:6px solid var(--sage)}
 .hero h1{font-size:clamp(44px,7vw,80px);letter-spacing:.04em;font-weight:400}
 .role{display:inline-block;background:var(--sage2);color:#fff;font-size:clamp(13px,1.3vw,15px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.45;padding:7px 14px;margin:16px 0 0}
 .status{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;margin-bottom:18px}
 .status i{width:10px;height:10px;border-radius:50%;background:var(--sage2);flex:none}
-.pitch{font-size:19px;max-width:34em;margin:0}
+.pitch{font-size:19px;max-width:34em;margin:0;margin-top:-6px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;text-decoration:none;font-size:16px}
 .btn.p{background:var(--ink);color:var(--bg)}
@@ -76,6 +88,11 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Arimo,
 .case dd.res{font-weight:700;border-top:1px solid var(--hair);padding-top:6px}
 .wide{margin-top:28px;padding:22px 24px;border:1px solid var(--hair);background:var(--bg)}
 .wide h3{margin-bottom:8px}
+.demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 36px;margin-top:6px}
+.demos>div{display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid var(--sage);padding-top:12px}
+.demos h4{margin:0 0 6px;font-size:17px}
+.demos p{flex:1}
+@media(max-width:700px){.demos{grid-template-columns:minmax(0,1fr)}}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hair)}
 .st{padding:20px 20px 8px 0;position:relative}
 .st+.st{padding-left:20px;border-left:1px solid var(--hair)}
@@ -124,7 +141,8 @@ blockquote footer{color:var(--mut);font-size:14px}
   <a class="me" href="#top">Darin Hendrix</a>
   <a class="l" href="#work">Work</a>
   <a class="l" href="#approach">Approach</a>
-  <a class="l" href="demos/ai-use-case-discovery/">Demo</a>
+  <div class="dd" id="dd"><button type="button" aria-expanded="false" aria-controls="ddm">Demos</button>
+    <ul id="ddm"><li><a href="demos/ai-use-case-discovery/">AI use-case discovery<span>Executive workshop to a ranked shortlist</span></a></li><li><a href="demos/copilot-readiness/">Microsoft 365 Copilot readiness<span>Data, security and licensing check</span></a></li></ul></div>
   <a class="l" href="#experience">Experience</a>
   <a class="l" href="#beyond">Beyond work</a>
   <a class="l" href="#contact">Contact</a>
@@ -201,7 +219,7 @@ blockquote footer{color:var(--mut);font-size:14px}
     <div class="st"><div class="n">Align</div><h3>Hand off cleanly</h3><p>Bring Sales, Architecture, Delivery, Product, Finance, Legal and AWS and Microsoft alliances around one plan.</p></div>
   </div>
   <p class="result">A complex problem becomes a clear decision, a funding path and a team ready to execute.</p>
-  <div class="wide" id="demo"><h3>Try it: AI use-case discovery workshop</h3><p>A ten-minute, self-guided version of the executive discovery session I run. Pick your outcomes, friction points and readiness, and get a ranked shortlist of AI use cases scored for value and effort, with a first-90-days plan.</p><a class="btn" href="demos/ai-use-case-discovery/">Open the demo</a></div>
+  <div class="wide" id="demo"><h3>Try it: two working demos</h3><div class="demos"><div><h4>AI use-case discovery workshop</h4><p>A ten-minute, self-guided version of the executive discovery session I run. Pick your outcomes, friction points and readiness, and get a ranked shortlist of AI use cases scored for value and effort, with a first-90-days plan.</p><a class="btn" href="demos/ai-use-case-discovery/">Open the workshop</a></div><div><h4>Microsoft 365 Copilot readiness check</h4><p>The pre-pilot review I run with clients: data oversharing and labeling, security and identity, and licensing. It produces a printable one-page summary with blockers, a licensing recommendation and a 90-day plan.</p><a class="btn" href="demos/copilot-readiness/">Open the readiness check</a></div></div></div>
 </div></section>
 
 <section class="band alt" id="experience"><div class="wrap">
@@ -262,6 +280,7 @@ blockquote footer{color:var(--mut);font-size:14px}
 <div class="foot"><div class="wrap">© 2026 Darin Hendrix</div></div>
 
 <script>
+{const d=document.getElementById('dd'),b=d.querySelector('button');b.addEventListener('click',e=>{const o=!d.classList.contains('open');d.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});document.addEventListener('click',e=>{if(!d.contains(e.target)){d.classList.remove('open');b.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.classList.contains('open')){d.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus()}})}
 {
 const roles=[
   {y:"2024 – now",t:"Digital & Consulting Client Engagement Director",c:"Ensono",d:"Lead discovery, architecture approaches, business cases and SOWs across Azure, AWS, application and mainframe modernization, and AI. 134% of 2025 quota."},

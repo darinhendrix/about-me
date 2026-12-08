@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft 365 Copilot Readiness Check | Darin Hendrix</title>
+<meta name="claude:search" content="An interactive Microsoft 365 Copilot readiness assessment demo: about 30 yes, partly, no or not sure questions across licensing and prerequisites, data oversharing and labeling, and security and identity, producing a printable one-page client summary with a readiness score, blockers, licensing recommendation and 90-day plan. Sage and charcoal styling matching a personal portfolio site.">
+<meta name="description" content="A short Microsoft 365 Copilot readiness assessment covering data oversharing, permissions and labeling, security and identity, and licensing, producing a printable one-page client summary. A portfolio demo by Darin Hendrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--hair:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#5f7346,#b9cb9b);--sage:#a9b98f;--sage2:#8fa374;--char:light-dark(#595959,#262626);--tint:light-dark(#f4f4f4,#181818);--q:light-dark(#eef2e8,#1b2016);--warn:light-dark(#8a4b1f,#e0a77a);--warnbg:light-dark(#fbf1ea,#2a1d14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arimo,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:400;letter-spacing:.01em;line-height:1.15;margin:0}
+h3{font-weight:700;letter-spacing:0}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height:60px}
+nav .me{letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
+nav a.l{text-decoration:none;color:var(--mut);font-size:15px;padding:10px 0}
+nav a.l:hover{color:var(--ink)}
+.hero{border-top:6px solid var(--sage)}
+.kick{display:inline-block;background:var(--sage2);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);letter-spacing:.03em;max-width:16em;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:40em;margin-top:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;color:var(--mut);font-size:15px}
+.meta b{color:var(--ink)}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--sage2);margin-bottom:28px}
+.steps button{all:unset;cursor:pointer;padding:12px 10px 10px 0;border-bottom:4px solid var(--hair);font-size:14px;color:var(--mut);display:block}
+.steps button b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.steps button.on{color:var(--ink);border-color:var(--sage2)}
+.steps button.done{color:var(--ink);border-color:var(--sage)}
+.steps button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{display:none}
+.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 40px;align-items:start;margin-bottom:24px}
+.ph h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:.02em}
+.ph .n{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px;letter-spacing:.04em}
+.fac{border-left:4px solid var(--sage);background:var(--tint);padding:14px 18px}
+.fac .t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.fac q{display:block;font-size:18px;font-style:italic;quotes:none}
+.fac p{font-size:15px;color:var(--mut);margin:8px 0 0}
+fieldset{border:0;padding:0;margin:0 0 26px}
+legend{font-weight:700;font-size:17px;margin-bottom:4px;padding:0}
+.hint{color:var(--mut);font-size:15px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--hair);font-size:16px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{border-color:var(--sage2);background:var(--sage2);color:#fff;font-weight:700}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.chip:hover span{border-color:var(--sage2)}
+input[type=text],input[type=number]{font:inherit;width:100%;max-width:28em;min-height:46px;padding:8px 12px;border:1.5px solid var(--hair);background:var(--bg);color:var(--ink)}
+input[type=number]{max-width:9em}
+input[type=text]:focus,input[type=number]:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--sage2)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+/* question rows */
+.qs{border-top:1px solid var(--hair)}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair);margin:0}
+.qr .ql{font-size:16px;font-weight:700}
+.qr .qt{grid-column:1}
+.qr .qt p{font-size:14px;color:var(--mut);margin:4px 0 0}
+.qr .crit{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--sage2);padding:1px 6px;margin-left:6px;vertical-align:2px;color:var(--acc)}
+.seg{display:flex;gap:0}
+.seg .chip span{min-height:40px;padding:6px 12px;font-size:14px;margin-left:-1.5px}
+.seg .chip:first-child span{margin-left:0}
+.seg .chip input[value=n]:checked+span{background:var(--char);border-color:var(--char)}
+.seg .chip input[value=u]:checked+span{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.prog{font-size:14px;color:var(--mut)}
+.nav2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid var(--hair)}
+.nav2 .sp{margin-right:auto;color:var(--mut);font-size:15px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--sage2);border-color:var(--sage2);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-width:1.5px}
+.samples{margin-top:28px;border-top:2px solid var(--sage2);padding-top:18px}
+.samples h3{font-size:17px;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.sgrid button{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--hair);padding:14px 16px;display:block}
+.sgrid button:hover{background:var(--q);border-color:var(--sage2)}
+.sgrid button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sgrid b{display:block;font-size:16px}
+.sgrid span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.welcome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px}
+.agenda{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.agenda li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.agenda li b{color:var(--acc)}
+.agenda li span{color:var(--mut)}
+.licnote{margin-top:6px;font-size:15px;background:var(--q);border-left:4px solid var(--sage2);padding:10px 14px;display:none}
+.licnote.on{display:block}
+.licnote.bad{background:var(--warnbg);border-color:var(--warn)}
+/* one-page summary */
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.page{border:1px solid var(--hair);padding:34px 38px;background:var(--bg);max-width:8.5in;margin:0 auto}
+.page header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;border-top:6px solid var(--sage);padding-top:14px;margin-bottom:16px}
+.page header .k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.page header h2{font-size:26px;letter-spacing:.02em;margin-top:2px}
+.page header .who{text-align:right;font-size:13px;color:var(--mut);line-height:1.5}
+.page header .who b{color:var(--ink);font-size:15px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--tint);border-left:6px solid var(--sage2);padding:12px 16px;margin-bottom:16px}
+.verdict.mid{border-color:var(--sage)}
+.verdict.lo{border-color:var(--warn)}
+.verdict .big{font-size:42px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.verdict .big small{font-size:15px;color:var(--mut);font-weight:400}
+.verdict h3{font-size:19px}
+.verdict p{font-size:14px;margin:2px 0 0}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--sage2);margin-bottom:16px}
+.area{padding:10px 14px 8px 0;border-right:1px solid var(--hair)}
+.area+.area{padding-left:14px}
+.area:last-child{border-right:0}
+.area .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.area .h span{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.area .h b{font-size:24px;font-variant-numeric:tabular-nums}
+.area i{display:block;height:7px;background:var(--hair);margin:6px 0 6px;position:relative}
+.area i s{position:absolute;inset:0 auto 0 0;background:var(--sage2)}
+.area i s.lo{background:var(--char)}
+.area p{font-size:13px;color:var(--mut);margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 26px;margin-bottom:14px}
+.blk h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding-bottom:4px}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{font-size:14px;line-height:1.4;padding:5px 0 5px 14px;position:relative}
+.blk li:before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--sage2)}
+.blk li.x:before{background:var(--warn)}
+.blk li b{font-weight:700}
+.blk li span{color:var(--mut)}
+.blk .none{font-size:14px;color:var(--mut)}
+.lic dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px;line-height:1.4}
+.lic dt{color:var(--mut)}
+.lic dd{margin:0}
+.lic .note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair);margin-bottom:12px}
+.road>div{padding:10px 14px 4px 0}
+.road>div+div{padding-left:14px;border-left:1px solid var(--hair)}
+.road .h{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.road h3{font-size:16px;margin:2px 0 6px}
+.road ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.4}
+.road li{margin-bottom:5px}
+.page .fine{font-size:11.5px;color:var(--mut);border-top:1px solid var(--hair);padding-top:8px;margin:0;line-height:1.45}
+.detail{margin-top:34px;border-top:2px solid var(--sage2);padding-top:16px}
+.detail h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.detail table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.detail th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 8px 6px 0}
+.detail td{border-bottom:1px solid var(--hair);padding:8px 8px 8px 0;vertical-align:top}
+.detail td.a{white-space:nowrap;font-weight:700}
+.detail tr.grp td{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);padding-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+/* about */
+.about{background:var(--char);color:#fff}
+.about h2{font-size:clamp(26px,3vw,34px);margin-bottom:20px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px}
+.ag div{border-top:1px solid var(--sage);padding-top:12px}
+.ag h3{font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:#e3ead8}
+.ag p,.ag li{font-size:16px;color:#f0f0f0}
+.ag ul{margin:0;padding-left:18px}
+.ag li{margin-bottom:4px}
+.about a{color:#fff}
+.about .btn{border-color:#fff;color:#fff}
+.about .btn:hover{background:var(--sage2);border-color:var(--sage2)}
+.foot{font-size:14px;color:var(--mut);padding:20px max(5vw,16px);border-top:1px solid var(--hair)}
+@media(max-width:860px){.ph,.welcome,.two,.cols{grid-template-columns:minmax(0,1fr)}.qr{grid-template-columns:minmax(0,1fr)}.page{padding:22px 18px}}
+@media(max-width:640px){body{font-size:16px}.steps button{font-size:0;padding-right:4px}.steps button b{font-size:12px;letter-spacing:.04em}.ag,.areas,.road{grid-template-columns:minmax(0,1fr)}.area,.area+.area{padding-left:0;border-right:0;border-bottom:1px solid var(--hair)}.road>div+div{padding-left:0;border-left:0;border-top:1px solid var(--hair)}.page header{grid-template-columns:minmax(0,1fr)}.page header .who{text-align:left}.seg .chip span{padding:6px 9px}nav .wrap{gap:4px 16px}nav .me{font-size:16px}nav a.l{font-size:14px}nav a.l:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.panel.on{animation:none}}
+@page{size:letter;margin:.45in}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:12px;background:#fff;color:#111}
+  nav,.hero,.steps,.acts,.about,.foot,.detail,.toast{display:none!important}
+  .band{padding:0!important}
+  .panel{display:none!important}
+  #p4{display:block!important;animation:none}
+  .page{border:0;padding:0;max-width:none}
+  .verdict,.areas,.cols,.road{break-inside:avoid}
+  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
+  .areas,.road{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .road ul{font-size:12.5px}.road li{margin-bottom:3px}.blk li,.lic dl{font-size:13px}.lic .note{font-size:12px}.verdict{padding:10px 14px;margin-bottom:12px}.areas,.cols{margin-bottom:10px}
+  .page header{grid-template-columns:minmax(0,1fr) auto!important}.page header .who{text-align:right!important}
+  .page header{margin-bottom:12px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="me" href="../../">Darin Hendrix</a>
+  <a class="l" href="#tool">Assessment</a>
+  <a class="l" href="#about">About this demo</a>
+  <a class="l" href="../../#contact">Contact</a>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div class="kick">Portfolio demo</div>
+  <h1>Microsoft 365 Copilot readiness check</h1>
+  <p class="lede">A short readiness assessment for a client conversation. Answer about 30 questions on data, security and identity, and licensing, and get a one-page summary with a readiness score, the blockers to clear first, a licensing recommendation and a 90-day plan.</p>
+  <div class="meta"><span><b>About 8 minutes</b> to complete</span><span><b>3 areas</b>, one printable page</span><span>Runs in your browser; <b>nothing is sent anywhere</b></span></div>
+</div></header>
+
+<main class="band" id="tool" style="padding-top:8px"><div class="wrap">
+  <div class="steps" role="tablist" aria-label="Assessment steps" id="steps"></div>
+
+  <!-- 0 welcome -->
+  <section class="panel" id="p0" aria-labelledby="h0">
+    <div class="welcome">
+      <div>
+        <div class="ph" style="grid-template-columns:1fr;margin-bottom:16px"><div><div class="n">BEFORE WE START</div><h2 id="h0">Copilot sees what your people can see</h2></div></div>
+        <p>Microsoft 365 Copilot answers from the mail, chats, files and sites each user already has access to. It does not create new permissions, but it makes existing ones much easier to find. That is why most Copilot rollouts stall on data hygiene and access, not on the AI itself.</p>
+        <p>This check covers the three areas I review with clients before a pilot: data exposure, security and identity, and licensing with technical prerequisites. Answer for one tenant. "Not sure" is a fine answer: it becomes an item to verify.</p>
+        <fieldset style="margin-top:18px">
+          <legend><label for="org">Organization (optional)</label></legend>
+          <p class="hint">Used only to label your summary. Stays in this browser tab.</p>
+          <input type="text" id="org" maxlength="60" placeholder="For example: Northfield Mutual" autocomplete="off">
+        </fieldset>
+        <fieldset>
+          <legend><label for="by">Prepared by (optional)</label></legend>
+          <input type="text" id="by" maxlength="60" placeholder="Your name and company" autocomplete="off">
+        </fieldset>
+        <div class="nav2" style="border-top:0;padding-top:0;margin-top:6px"><button class="btn p" data-go="1">Start the check</button></div>
+      </div>
+      <div>
+        <ol class="agenda" aria-label="Agenda">
+          <li><b>1</b><div>Licensing and prerequisites<br><span>Base plans, seats, Entra ID, Exchange Online, apps, network</span></div></li>
+          <li><b>2</b><div>Data<br><span>Oversharing, permissions, sensitivity labels, DLP, lifecycle</span></div></li>
+          <li><b>3</b><div>Security and identity<br><span>MFA, Conditional Access, devices, admin roles, audit, AI policy</span></div></li>
+          <li><b>4</b><div>One-page summary<br><span>Score, blockers, licensing recommendation, 90-day plan</span></div></li>
+        </ol>
+        <div class="samples">
+          <h3>Short on time? Load a sample</h3>
+          <p class="hint" style="margin:0">Fictional organizations, built to show how different answers change the result.</p>
+          <div class="sgrid" id="samples"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 licensing -->
+  <section class="panel" id="p1" aria-labelledby="h1">
+    <div class="ph">
+      <div><div class="n">STEP 1 OF 3</div><h2 id="h1">Licensing and prerequisites</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>Which Microsoft 365 plans do your people have today, and who would be in a first pilot?</q><p>Copilot is an add-on to an eligible user-based plan, so the base plan decides which Copilot offer applies and what it costs. Technical prerequisites decide whether Copilot can reach mail, meetings and files once it is switched on.</p></div>
+    </div>
+    <div class="two">
+      <fieldset><legend>Main Microsoft 365 plan for the pilot users</legend><div class="opts" id="plan" style="flex-direction:column;align-items:flex-start"></div><div class="licnote" id="plannote" aria-live="polite"></div></fieldset>
+      <div>
+        <fieldset><legend>Total users in the tenant</legend><div class="opts" id="size"></div></fieldset>
+        <fieldset><legend><label for="seats">Copilot seats for a first pilot</label></legend><p class="hint">A pilot of 25 to 300 people across a few roles is typical.</p><input type="number" id="seats" min="1" max="100000" step="1" value="50"></fieldset>
+      </div>
+    </div>
+    <div class="qs" id="q-lic"></div>
+    <div class="nav2"><span class="sp prog" id="pr1"></span><button class="btn" data-go="0">Back</button><button class="btn p" data-go="2">Next: data</button></div>
+  </section>
+
+  <!-- 2 data -->
+  <section class="panel" id="p2" aria-labelledby="h2">
+    <div class="ph">
+      <div><div class="n">STEP 2 OF 3</div><h2 id="h2">Data: oversharing, permissions and labeling</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>If someone asked Copilot "show me salary data" or "summarize the acquisition plan" tomorrow, what would it find?</q><p>Sites shared with everyone in the company, broken inheritance and unlabeled sensitive files are the most common reasons a pilot is paused. This area carries the most weight in the score.</p></div>
+    </div>
+    <div class="qs" id="q-data"></div>
+    <div class="nav2"><span class="sp prog" id="pr2"></span><button class="btn" data-go="1">Back</button><button class="btn p" data-go="3">Next: security and identity</button></div>
+  </section>
+
+  <!-- 3 security -->
+  <section class="panel" id="p3" aria-labelledby="h3">
+    <div class="ph">
+      <div><div class="n">STEP 3 OF 3</div><h2 id="h3">Security and identity</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>If an account were compromised today, how quickly would you know, and what could that account reach?</q><p>Copilot makes a signed-in user faster at everything, including an attacker using stolen credentials. Strong identity, managed devices and audit visibility keep that risk in check.</p></div>
+    </div>
+    <div class="qs" id="q-sec"></div>
+    <div class="nav2"><span class="sp prog" id="pr3"></span><button class="btn" data-go="2">Back</button><button class="btn p" data-go="4">See the summary</button></div>
+  </section>
+
+  <!-- 4 summary -->
+  <section class="panel" id="p4" aria-labelledby="sumh">
+    <div class="acts"><button class="btn p" id="print">Print or save as PDF</button><button class="btn" data-go="1">Edit answers</button><button class="btn" id="reset">Start over</button></div>
+    <article class="page" id="page"></article>
+    <div class="detail">
+      <h2>Full checklist</h2>
+      <p class="hint">Every answer, with the recommended action. Not included in the printed page.</p>
+      <table><thead><tr><th>Item</th><th>Answer</th><th>Recommended action</th></tr></thead><tbody id="dt"></tbody></table>
+    </div>
+  </section>
+</div></main>
+
+<section class="band about" id="about"><div class="wrap">
+  <h2>About this demo</h2>
+  <div class="ag">
+    <div><h3>The problem</h3><p>Copilot conversations often start with licenses and end with a security team asking to pause. The real readiness questions, such as who can see what in SharePoint, whether sensitive content is labeled, and whether identity is locked down, are rarely asked up front. A short, structured check changes the conversation from "should we buy it?" to "what do we fix first, and who pilots it?"</p></div>
+    <div><h3>What I built</h3><p>A self-guided version of the readiness review I run before a Copilot pilot. It scores three weighted areas, flags blocking items, turns every gap into a specific action with the Microsoft tool that addresses it, recommends the right Copilot offer for the base plan, estimates pilot cost, and lays it all out as a one-page summary a client can take into a steering meeting.</p></div>
+    <div><h3>How the scoring works</h3><ul>
+      <li><b>Answers:</b> Yes 100, Partly 50, Not sure 25 (and listed to verify), No 0. Questions are weighted 1 to 3.</li>
+      <li><b>Overall:</b> data 40%, security and identity 35%, licensing and prerequisites 25%.</li>
+      <li><b>Blockers:</b> items marked "Blocker" answered No (or an ineligible plan) hold the verdict at "Foundations first" whatever the score.</li>
+      <li><b>Verdict:</b> 75 and up with no blockers is pilot-ready; 55 to 74 is a limited pilot with conditions.</li>
+    </ul></div>
+    <div><h3>Licensing facts, checked December 2026</h3><p>US list prices from Microsoft's Copilot pricing pages and Microsoft Learn: Microsoft 365 Copilot $30 per user per month (annual); Microsoft 365 Copilot Business $21 for business plans up to 300 users, with a first-year promotional $18 on annual terms through December 31, 2026; Microsoft 365 E7 at $99 includes Copilot; Copilot Chat at no extra cost for Entra ID users on eligible plans; agents and some advanced features bill by usage. Microsoft renamed some Copilot apps in late 2026 and changes offers often, so confirm with a partner before quoting.</p></div>
+    <div><h3>Built with AI tools</h3><p>I designed the question set, weights and recommendations, and built the page with Claude as a coding partner. It is a single static page: no back end, no API keys, no tracking, and nothing you enter leaves your browser. The samples are fictional and the content contains no client data or employer material.</p></div>
+    <div><h3>What production would need</h3><ul>
+      <li>Read-only Microsoft Graph and SharePoint Advanced Management reports to answer the data and identity questions from the tenant itself, instead of from memory.</li>
+      <li>A maintained licensing table with regional pricing and an update owner.</li>
+      <li>Sign-in, saved assessments, re-scoring over time, and export to a statement of work.</li>
+      <li>Calibration of weights against outcomes from real pilots, plus accessibility and security review.</li>
+    </ul></div>
+  </div>
+  <div class="acts" style="margin-top:28px"><a class="btn" href="../../">Back to Darin's site</a><a class="btn" href="../ai-use-case-discovery/">Try the AI use-case discovery demo</a></div>
+</div></section>
+<div class="foot"><div class="wrap">Demo for illustration only. Not affiliated with or endorsed by Microsoft. Product names belong to their owners. Prices are US list as checked in December 2026 and change often.</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const VAL={y:100,p:50,u:25,n:0};
+const ANS={y:"Yes",p:"Partly",n:"No",u:"Not sure"};
+const AREAS={lic:{n:"Licensing & prerequisites",w:.25},data:{n:"Data",w:.40},sec:{n:"Security & identity",w:.35}};
+
+/* plans: elig = ent | biz | e7 | no | chk */
+const PLANS=[
+ {id:"m365e",t:"Microsoft 365 E3 or E5",elig:"ent"},
+ {id:"e7",t:"Microsoft 365 E7 (Copilot included)",elig:"e7"},
+ {id:"o365",t:"Office 365 E1, E3 or E5",elig:"ent"},
+ {id:"biz",t:"Microsoft 365 Business Basic, Standard or Premium",elig:"biz"},
+ {id:"fl",t:"Frontline plans (F1 or F3)",elig:"chk"},
+ {id:"dev",t:"Microsoft 365 Apps for enterprise, device-based",elig:"no"},
+ {id:"unk",t:"Mixed or not sure",elig:"chk"}
+];
+const SIZES=[{id:"s",t:"Under 300"},{id:"m",t:"300 to 2,000"},{id:"l",t:"2,000 to 10,000"},{id:"x",t:"Over 10,000"}];
+
+/* questions: a=area w=weight c=blocker, f=fix, ph=now|next */
+const Q=[
+ {id:"entra",a:"lic",w:3,c:1,q:"Every pilot user has a Microsoft Entra ID work account (cloud or synced)",h:"Copilot requires an Entra ID identity per user.",f:"Create or sync Entra ID accounts for all pilot users before assigning licenses",ph:"now"},
+ {id:"exo",a:"lic",w:3,c:1,q:"Pilot users' mailboxes are in Exchange Online",h:"Email, calendar and meeting grounding need an Exchange Online mailbox. Partly = hybrid or some on-premises.",f:"Move pilot users' mailboxes to Exchange Online, or scope the pilot to cloud mailboxes",ph:"now"},
+ {id:"apps",a:"lic",w:2,q:"Microsoft 365 Apps are deployed per user on a supported version",h:"Copilot in Word, Excel, PowerPoint and Outlook needs current, user-licensed apps.",f:"Update Microsoft 365 Apps and new or classic Outlook to supported versions for pilot devices",ph:"now"},
+ {id:"od",a:"lic",w:1,q:"OneDrive is set up and used for personal work files",h:"Several Copilot features expect files in OneDrive rather than local drives or file shares.",f:"Roll out OneDrive and Known Folder Move for pilot users",ph:"next"},
+ {id:"teams",a:"lic",w:1,q:"Teams is licensed, and meeting transcription is allowed",h:"Copilot in Teams needs a Teams license; meeting recap after the call needs transcription or recording.",f:"Confirm Teams licensing for pilot users and set a transcription policy for pilot meetings",ph:"next"},
+ {id:"net",a:"lic",w:1,q:"The network allows Microsoft 365 and Copilot endpoints, including *.cloud.microsoft and WebSocket traffic",h:"Proxies or TLS inspection that block these break Copilot in subtle ways.",f:"Allow Copilot endpoints (*.cloud.microsoft, WebSocket) and exclude them from TLS inspection",ph:"now"},
+ {id:"pilot",a:"lic",w:1,q:"A business sponsor, pilot group and success measures are named",h:"Licenses without a plan for adoption are the most common source of shelfware.",f:"Name a sponsor, pick pilot roles with clear use cases, and agree two or three success measures",ph:"now"},
+
+ {id:"eeeu",a:"data",w:3,c:1,q:"Sites shared with \"Everyone\" or \"Everyone except external users\" have been found and fixed",h:"Org-wide groups on sensitive sites are the number one cause of Copilot oversharing.",f:"Run SharePoint Advanced Management oversharing reports and remove org-wide access from sensitive sites",ph:"now"},
+ {id:"sens",a:"data",w:3,c:1,q:"Highly sensitive sites (HR, finance, legal, M&A) are locked down or excluded from Copilot",h:"For example with restricted access control or Restricted Content Discovery.",f:"Apply restricted access control or Restricted Content Discovery to HR, finance, legal and deal sites",ph:"now"},
+ {id:"links",a:"data",w:2,q:"Default sharing links are \"specific people\", and \"Anyone\" links are limited",h:"Company-wide and anonymous links quietly widen who can see a file.",f:"Change default sharing links to specific people and restrict or expire Anyone links",ph:"now"},
+ {id:"own",a:"data",w:2,q:"Every site and team has active owners who review access",h:"Ownerless sites drift. Owners are the people who can fix oversharing at scale.",f:"Use site ownership and site access review policies so owners attest to who has access",ph:"next"},
+ {id:"labels",a:"data",w:2,q:"Sensitivity labels are published and in use",h:"Copilot respects labels and encryption, and labels its output to match the source.",f:"Publish a simple sensitivity label taxonomy in Microsoft Purview and set default labels for key libraries",ph:"next"},
+ {id:"auto",a:"data",w:1,q:"Sensitive content is labeled automatically (auto-labeling or default library labels)",h:"Manual labeling alone rarely covers legacy content.",f:"Turn on auto-labeling for common sensitive information types, starting in simulation mode",ph:"next"},
+ {id:"dlp",a:"data",w:2,q:"Data loss prevention policies cover Microsoft 365, including Copilot",h:"Purview DLP can stop Copilot from processing content with specific labels.",f:"Extend Purview DLP to Copilot interactions and block processing of your most sensitive labels",ph:"next"},
+ {id:"rot",a:"data",w:1,q:"Retention and lifecycle policies remove stale or obsolete content",h:"Old drafts and outdated policies make Copilot answers worse, not just riskier.",f:"Set retention policies and an inactive-site policy to archive or delete stale content",ph:"next"},
+
+ {id:"mfa",a:"sec",w:3,c:1,q:"Multifactor authentication is enforced for all users",h:"Phishing-resistant methods for admins are best practice.",f:"Enforce MFA for every user through Conditional Access, phishing-resistant for admins",ph:"now"},
+ {id:"ca",a:"sec",w:2,q:"Conditional Access policies are in place (block legacy auth, sign-in risk, location)",h:"Requires Entra ID P1 or higher, included in Microsoft 365 E3, E5 and Business Premium.",f:"Deploy baseline Conditional Access policies and block legacy authentication",ph:"now"},
+ {id:"dev",a:"sec",w:2,q:"Devices used for Copilot are managed and must be compliant",h:"For example Intune enrollment with a compliant-device requirement.",f:"Require compliant or managed devices for Microsoft 365 access through Intune and Conditional Access",ph:"next"},
+ {id:"priv",a:"sec",w:2,q:"Admin roles are limited and protected (least privilege, just-in-time access)",h:"Fewer permanent Global Admins means less damage from one compromised account.",f:"Reduce standing admin roles and use Privileged Identity Management for just-in-time elevation",ph:"next"},
+ {id:"audit",a:"sec",w:2,q:"Audit logging is on, and Copilot activity can be reviewed",h:"For example Microsoft Purview Audit and Data Security Posture Management for AI.",f:"Confirm Purview Audit is on and enable Data Security Posture Management for AI to monitor Copilot use",ph:"now"},
+ {id:"guest",a:"sec",w:1,q:"Guest and external access is reviewed on a schedule",h:"Guests can have more access than anyone remembers granting.",f:"Set up Entra ID access reviews for guests and remove stale external accounts",ph:"next"},
+ {id:"threat",a:"sec",w:1,q:"Email and endpoint threat protection is deployed",h:"For example Microsoft Defender for Office 365 and Defender for Endpoint.",f:"Deploy Defender for Office 365 and endpoint protection on pilot devices",ph:"next"},
+ {id:"policy",a:"sec",w:2,q:"An AI acceptable-use policy exists, and Copilot settings (web search, agents) are decided",h:"People need to know what is allowed; admins need to decide what is on.",f:"Publish an AI acceptable-use policy and set Copilot policies for web grounding and agent access",ph:"now"}
+];
+
+const SAMPLES=[
+ {t:"Northfield Mutual (fictional insurer)",d:"1,800 users on Microsoft 365 E3. Strong identity, but sites have grown for 10 years without access reviews.",
+  org:"Northfield Mutual",plan:"m365e",size:"m",seats:150,
+  a:{entra:"y",exo:"y",apps:"y",od:"y",teams:"y",net:"u",pilot:"p",eeeu:"p",sens:"p",links:"p",own:"n",labels:"p",auto:"n",dlp:"p",rot:"n",mfa:"y",ca:"y",dev:"y",priv:"p",audit:"y",guest:"p",threat:"y",policy:"p"}},
+ {t:"Bluestem Dental Partners (fictional clinic group)",d:"160 users on Business Premium. Small, tidy tenant with a clear pilot plan.",
+  org:"Bluestem Dental Partners",plan:"biz",size:"s",seats:25,
+  a:{entra:"y",exo:"y",apps:"y",od:"y",teams:"y",net:"y",pilot:"y",eeeu:"y",sens:"y",links:"y",own:"p",labels:"y",auto:"p",dlp:"y",rot:"p",mfa:"y",ca:"y",dev:"y",priv:"y",audit:"y",guest:"y",threat:"y",policy:"p"}},
+ {t:"Ridgeline Fabrication (fictional manufacturer)",d:"900 users on Office 365 E3 with hybrid Exchange. Early in its cloud journey.",
+  org:"Ridgeline Fabrication",plan:"o365",size:"m",seats:40,
+  a:{entra:"y",exo:"p",apps:"p",od:"p",teams:"y",net:"u",pilot:"n",eeeu:"u",sens:"n",links:"n",own:"n",labels:"n",auto:"n",dlp:"n",rot:"n",mfa:"p",ca:"n",dev:"p",priv:"n",audit:"u",guest:"n",threat:"p",policy:"n"}}
+];
+
+const S={step:0,plan:null,size:null,seats:50,a:{}};
+const STEPS=[["Start","Welcome"],["Licensing","Plans and prerequisites"],["Data","Oversharing and labels"],["Security","Identity and devices"],["Summary","One page"]];
+
+function chip(name,val,label,type){return `<label class="chip"><input type="${type||"radio"}" name="${name}" value="${val}"><span>${esc(label)}</span></label>`}
+function renderSteps(){
+  $("#steps").innerHTML=STEPS.map((s,i)=>`<button role="tab" aria-selected="${i===S.step}" class="${i===S.step?"on":(i<S.step?"done":"")}" data-go="${i}"><b>${i?i+". ":""}${s[0]}</b>${s[1]}</button>`).join("");
+}
+function go(n){
+  S.step=n;document.querySelectorAll(".panel").forEach((p,i)=>p.classList.toggle("on",i===n));renderSteps();
+  if(n===4)renderSummary();
+  const t=$("#tool");if(t.getBoundingClientRect().top<0)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+function buildQs(){
+  ["lic","data","sec"].forEach(a=>{
+    $("#q-"+a).innerHTML=Q.filter(q=>q.a===a).map(q=>`<div class="qr" role="radiogroup" aria-labelledby="l_${q.id}"><div class="qt"><div class="ql" id="l_${q.id}">${esc(q.q)}${q.c?'<span class="crit">Blocker</span>':""}</div><p>${esc(q.h)}</p></div><div class="seg">${["y","p","n","u"].map(v=>chip("q_"+q.id,v,ANS[v])).join("")}</div></div>`).join("");
+  });
+  $("#plan").innerHTML=PLANS.map(p=>chip("plan",p.id,p.t)).join("");
+  $("#size").innerHTML=SIZES.map(p=>chip("size",p.id,p.t)).join("");
+  $("#samples").innerHTML=SAMPLES.map((s,i)=>`<button data-s="${i}"><b>${esc(s.t)}</b><span>${esc(s.d)}</span></button>`).join("");
+}
+function sync(){
+  document.querySelectorAll("input[name^=q_]").forEach(i=>{i.checked=S.a[i.name.slice(2)]===i.value});
+  document.querySelectorAll("input[name=plan]").forEach(i=>{i.checked=S.plan===i.value});
+  document.querySelectorAll("input[name=size]").forEach(i=>{i.checked=S.size===i.value});
+  $("#seats").value=S.seats;planNote();prog();
+}
+function prog(){
+  [["lic","#pr1"],["data","#pr2"],["sec","#pr3"]].forEach(([a,el])=>{
+    const qs=Q.filter(q=>q.a===a),d=qs.filter(q=>S.a[q.id]).length;
+    $(el).textContent=`${d} of ${qs.length} answered${a==="lic"?(S.plan?"":", plan not chosen"):""}. Unanswered items count as "Not sure".`;
+  });
+}
+const plan=()=>PLANS.find(p=>p.id===S.plan);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function offer(){
+  const p=plan(),seats=Math.max(1,Math.round(+S.seats||1)),big=S.size&&S.size!=="s";
+  if(!p)return{sku:"To be confirmed",price:null,txt:"Choose a base plan to see which Copilot offer applies.",warn:true};
+  if(p.elig==="e7")return{sku:"Included in Microsoft 365 E7",price:0,seats,txt:"Copilot is already part of E7 ($99 per user per month list). No add-on needed; budget for agent and usage-based features.",ok:true};
+  if(p.elig==="ent"){
+    let txt="Add-on to an eligible user-based plan. Copilot Chat stays available at no extra cost for everyone else.";
+    if(p.id==="o365")txt+=" Office 365 plans do not include Entra ID P1 or Intune, so Conditional Access and device controls need additional licensing.";
+    if(p.id==="m365e"&&(S.size==="l"||S.size==="x"))txt+=" At this scale, compare Microsoft 365 E7 ($99 list), which bundles E5, Copilot, Entra Suite and Agent 365.";
+    return{sku:"Microsoft 365 Copilot",price:30,seats,txt,ok:true};
+  }
+  if(p.elig==="biz"){
+    if(big)return{sku:"Microsoft 365 Copilot (enterprise offer)",price:30,seats,txt:"Business plans and Copilot Business are capped at 300 users. A tenant this size usually needs enterprise plans; confirm the license mix with a partner.",warn:true};
+    return{sku:"Microsoft 365 Copilot Business",price:21,promo:18,seats,txt:"For business plans up to 300 users. Promotional $18 for the first year on annual terms through December 31, 2026. Copilot Chat stays available at no extra cost.",ok:true};
+  }
+  if(p.elig==="no")return{sku:"Not eligible as is",price:null,seats,txt:"Copilot is not available with device-based Microsoft 365 Apps licensing. Move pilot users to an eligible user-based plan first.",bad:true};
+  return{sku:"To be confirmed",price:30,seats,txt:"Eligibility depends on the exact plan mix. Confirm each pilot user's base plan in the Microsoft 365 admin center before buying.",warn:true};
+}
+function planNote(){
+  const n=$("#plannote"),o=offer();
+  if(!S.plan){n.className="licnote";return}
+  n.className="licnote on"+(o.bad||o.warn?" bad":"");
+  n.innerHTML=`<b>${esc(o.sku)}${o.price?`, ${money(o.price)} per user per month list`:""}.</b> ${esc(o.txt)}`;
+}
+
+function score(){
+  const by={};
+  for(const a in AREAS){
+    const qs=Q.filter(q=>q.a===a);let num=0,den=0;
+    qs.forEach(q=>{const v=S.a[q.id]||"u";num+=q.w*VAL[v];den+=q.w});
+    if(a==="lic"){const p=plan(),pv=!p?25:({ent:100,biz:100,e7:100,chk:40,no:0})[p.elig];
+      const o=offer(),pen=o.warn&&p&&p.elig==="biz"?40:pv;num+=3*pen;den+=3}
+    by[a]=Math.round(num/den);
+  }
+  const overall=Math.round(Object.keys(AREAS).reduce((s,a)=>s+by[a]*AREAS[a].w,0));
+  const blockers=Q.filter(q=>q.c&&S.a[q.id]==="n");
+  const p=plan();const planBlock=p&&p.elig==="no";
+  const verify=Q.filter(q=>!S.a[q.id]||S.a[q.id]==="u");
+  let v;
+  if(blockers.length||planBlock||overall<55)v={k:"lo",t:"Foundations first",s:"Clear the blockers below before any Copilot licenses are assigned. A small, tightly scoped pilot can follow within 60 to 90 days."};
+  else if(overall<75)v={k:"mid",t:"Ready for a limited pilot, with conditions",s:"Start with a small group whose content is well understood, and close the data and security gaps below in parallel before widening access."};
+  else v={k:"hi",t:"Ready for a pilot",s:"Foundations are in place. Run a structured pilot with adoption support, then measure against the agreed success criteria before scaling."};
+  return{by,overall,blockers,planBlock,verify,v};
+}
+function renderSummary(){
+  const r=score(),o=offer(),org=($("#org").value||"").trim()||"Your organization",by=($("#by").value||"").trim();
+  const d=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const gaps=Q.filter(q=>S.a[q.id]!=="y").sort((x,y)=>(y.c||0)-(x.c||0)||y.w-x.w||VAL[S.a[x.id]||"u"]-VAL[S.a[y.id]||"u"]);
+  const now=gaps.filter(q=>q.ph==="now"||q.c).slice(0,4),next=gaps.filter(q=>!(q.ph==="now"||q.c)).slice(0,4);
+  const areaLine=a=>{const qs=Q.filter(q=>q.a===a),y=qs.filter(q=>S.a[q.id]==="y").length;return `${y} of ${qs.length} items in place`};
+  const blk=[...(r.planBlock?[{f:"Move pilot users from device-based Apps licensing to an eligible user-based plan",q:"Base plan is not eligible"}]:[]),...r.blockers];
+  const seats=o.seats||0;
+  const yr=o.price?o.price*seats*12:0;
+  const pilotScope=r.v.k==="hi"?`${seats} users across three or four roles with clear use cases, 8 to 12 weeks, with champions and weekly office hours.`:r.v.k==="mid"?`Start with ${Math.min(seats,50)} users whose sites are already clean, such as one leadership team plus one operational team. Expand once data actions close.`:`Hold licenses. Use Copilot Chat (no extra cost) for safe web-grounded use while the foundations are fixed, then pilot with ${Math.min(seats,25)} users.`;
+  const li=(q,x)=>`<li${x?' class="x"':""}><b>${esc(q.f)}.</b></li>`;
+  $("#page").innerHTML=`
+  <header><div><div class="k">Microsoft 365 Copilot readiness summary</div><h2 id="sumh">${esc(org)}</h2></div><div class="who"><b>${esc(d)}</b><br>${by?"Prepared by "+esc(by):"Readiness check"}<br>${seats} pilot seats proposed</div></header>
+  <div class="verdict ${r.v.k}"><div class="big">${r.overall}<small>/100</small></div><div><h3>${esc(r.v.t)}</h3><p>${esc(r.v.s)}</p></div></div>
+  <div class="areas">${["data","sec","lic"].map(a=>`<div class="area"><div class="h"><span>${AREAS[a].n}</span><b>${r.by[a]}</b></div><i><s class="${r.by[a]<55?"lo":""}" style="width:${r.by[a]}%"></s></i><p>${areaLine(a)} · ${Math.round(AREAS[a].w*100)}% of score</p></div>`).join("")}</div>
+  <div class="cols">
+    <div class="blk"><h4>Blockers to clear before licensing</h4>${blk.length?`<ul>${blk.map(q=>li(q,1)).join("")}</ul>`:`<p class="none">No blockers. Every item marked as a blocker is in place or partly in place.</p>`}
+    ${r.verify.length?`<h4 style="margin-top:12px">To verify (${r.verify.length})</h4><p class="none" style="font-size:13px">${r.verify.map(q=>esc(q.q.split(/[,(]/)[0])).slice(0,6).join("; ")}${r.verify.length>6?"; and more":""}.</p>`:""}</div>
+    <div class="blk lic"><h4>Licensing recommendation</h4><dl>
+      <dt>Base plan</dt><dd>${esc(plan()?plan().t:"Not specified")}</dd>
+      <dt>Copilot offer</dt><dd><b>${esc(o.sku)}</b></dd>
+      <dt>List price</dt><dd>${o.price===0?"Included":o.price?money(o.price)+" per user per month, annual"+(o.promo?` (promo ${money(o.promo)} first year)`:""):"Not applicable yet"}</dd>
+      <dt>Pilot estimate</dt><dd>${o.price?`${money(yr)} per year for ${seats} seats${o.promo?` (${money(o.promo*seats*12)} at promo)`:""}`:o.price===0?"No added license cost":"After plan is resolved"}</dd>
+    </dl><p class="note">${esc(o.txt)}</p></div>
+  </div>
+  <div class="road">
+    <div><div class="h">Days 0 to 30</div><h3>Fix the foundations</h3><ul>${now.length?now.map(q=>`<li>${esc(q.f)}</li>`).join(""):"<li>Confirm the pilot group and success measures</li>"}</ul></div>
+    <div><div class="h">Days 30 to 60</div><h3>Harden and govern</h3><ul>${next.length?next.map(q=>`<li>${esc(q.f)}</li>`).join(""):"<li>Review Copilot usage and audit reports with security</li>"}</ul></div>
+    <div><div class="h">Days 60 to 90</div><h3>Pilot and measure</h3><ul><li>${esc(pilotScope)}</li><li>Track adoption in the Copilot Dashboard and gather time-saved stories by role.</li><li>Decide on scale-out using the agreed success measures.</li></ul></div>
+  </div>
+  <p class="fine">Based on self-reported answers on ${esc(d)}; not a technical audit of the tenant. Scores: Yes 100, Partly 50, Not sure 25, No 0, weighted by importance; overall = data 40%, security and identity 35%, licensing and prerequisites 25%. Prices are US list as checked December 2026, before tax and partner discounts, and change often. Microsoft, Microsoft 365 and Copilot are trademarks of Microsoft; this summary is not affiliated with or endorsed by Microsoft.</p>`;
+  let rows="";for(const a of ["lic","data","sec"]){rows+=`<tr class="grp"><td colspan="3">${AREAS[a].n} · ${r.by[a]}/100</td></tr>`;
+    Q.filter(q=>q.a===a).forEach(q=>{const v=S.a[q.id];rows+=`<tr><td>${esc(q.q)}${q.c?' <span class="crit" style="font-size:10px;border:1.5px solid var(--sage2);padding:0 4px;font-weight:700">BLOCKER</span>':""}</td><td class="a">${v?ANS[v]:"Not answered"}</td><td>${v==="y"?'<span style="color:var(--mut)">In place</span>':esc(q.f)}</td></tr>`})}
+  $("#dt").innerHTML=rows;
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){go(+g.dataset.go);return}
+  const s=e.target.closest("[data-s]");if(s){const x=SAMPLES[+s.dataset.s];S.plan=x.plan;S.size=x.size;S.seats=x.seats;S.a={...x.a};$("#org").value=x.org;sync();go(4);toast("Sample loaded: "+x.org);return}
+});
+document.addEventListener("change",e=>{
+  const i=e.target;
+  if(i.name&&i.name.startsWith("q_"))S.a[i.name.slice(2)]=i.value;
+  else if(i.name==="plan")S.plan=i.value;
+  else if(i.name==="size")S.size=i.value;
+  planNote();prog();
+});
+$("#seats").addEventListener("input",e=>{S.seats=Math.max(1,Math.min(100000,Math.round(+e.target.value||1)));planNote()});
+$("#print").addEventListener("click",()=>window.print());
+$("#reset").addEventListener("click",()=>{S.plan=S.size=null;S.seats=50;S.a={};$("#org").value="";$("#by").value="";sync();go(0)});
+buildQs();sync();go(0);
+})();
+</script>
+</body>
+</html>
