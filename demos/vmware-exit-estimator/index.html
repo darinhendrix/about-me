@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMware Exit Cost Estimator | Darin Hendrix</title>
+<meta name="claude:search" content="An interactive VMware exit cost estimator demo: enter hosts, VM counts, licensing and storage, and compare three- or five-year list-price costs of renewing Broadcom VMware (VCF or VVF per-core subscription with core minimums) against Azure VMware Solution, Azure native IaaS, Amazon Elastic VMware Service and Amazon EC2, with editable assumptions and a phased migration plan. Sage and charcoal styling matching a personal portfolio site.">
+<meta name="description" content="Compare the three- or five-year cost of renewing VMware under Broadcom per-core subscriptions with moving to Azure or AWS, using current list prices, editable assumptions and a phased migration plan. A portfolio demo by Darin Hendrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--hair:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#5f7346,#b9cb9b);--sage:#a9b98f;--sage2:#8fa374;--char:light-dark(#595959,#262626);--tint:light-dark(#f4f4f4,#181818);--q:light-dark(#eef2e8,#1b2016);--warn:light-dark(#8a4b1f,#e0a77a);--warnbg:light-dark(#fbf1ea,#2a1d14);
+--c1:light-dark(#c9772f,#c97f40);--c2:light-dark(#4e7d2f,#5a9536);--c3:light-dark(#2f6db5,#5b8fd6);--c4:light-dark(#8a63c4,#9d7fd6)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arimo,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:400;letter-spacing:.01em;line-height:1.15;margin:0}
+h3{font-weight:700;letter-spacing:0}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height:60px}
+nav .me{letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
+nav a.l{text-decoration:none;color:var(--mut);font-size:15px;padding:10px 0}
+nav a.l:hover{color:var(--ink)}
+.hero{border-top:6px solid var(--sage)}
+.kick{display:inline-block;background:var(--sage2);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);letter-spacing:.03em;max-width:16em;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:42em;margin-top:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;color:var(--mut);font-size:15px}
+.meta b{color:var(--ink)}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--sage2);margin-bottom:18px}
+.steps button{all:unset;cursor:pointer;padding:12px 10px 10px 0;border-bottom:4px solid var(--hair);font-size:14px;color:var(--mut);display:block}
+.steps button b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.steps button.on{color:var(--ink);border-color:var(--sage2)}
+.steps button.done{color:var(--ink);border-color:var(--sage)}
+.steps button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.live{display:flex;flex-wrap:wrap;gap:6px 26px;background:var(--q);border-left:4px solid var(--sage2);padding:10px 16px;font-size:15px;margin-bottom:26px}
+.live span{color:var(--mut)}
+.live b{color:var(--ink);font-variant-numeric:tabular-nums}
+.live.hide{display:none}
+.panel{display:none}
+.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 40px;align-items:start;margin-bottom:24px}
+.ph h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:.02em}
+.ph .n{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px;letter-spacing:.04em}
+.fac{border-left:4px solid var(--sage);background:var(--tint);padding:14px 18px}
+.fac .t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.fac p{font-size:15px;margin:0}
+.fac p+p{margin-top:8px}
+fieldset{border:0;padding:0;margin:0 0 26px}
+legend{font-weight:700;font-size:17px;margin-bottom:4px;padding:0}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--hair);font-size:16px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{border-color:var(--sage2);background:var(--sage2);color:#fff;font-weight:700}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.chip:hover span{border-color:var(--sage2)}
+input[type=text],input[type=number]{font:inherit;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--hair);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=text]{max-width:28em}
+input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--sage2)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 28px;margin:0 0 26px}
+.f label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.f .in{display:flex;align-items:center;gap:8px}
+.f .in input{max-width:11em}
+.f .u{color:var(--mut);font-size:14px;white-space:nowrap}
+.grp{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--hair);padding-bottom:6px;margin:6px 0 16px}
+.vmtab{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:15px}
+.vmtab th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 10px 6px 0;font-weight:700}
+.vmtab td{border-bottom:1px solid var(--hair);padding:8px 10px 8px 0;vertical-align:middle}
+.vmtab input{max-width:8em}
+.vmtab .tot td{font-weight:700;border-bottom:0}
+.note{font-size:15px;background:var(--q);border-left:4px solid var(--sage2);padding:10px 14px;margin:0 0 22px}
+.note.bad{background:var(--warnbg);border-color:var(--warn)}
+.pb{width:100%;border-collapse:collapse;font-size:15px}
+.pb th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 10px 6px 0}
+.pb td{border-bottom:1px solid var(--hair);padding:8px 10px 8px 0;vertical-align:middle}
+.pb td input{max-width:9em;min-height:40px}
+.pb td.s{font-size:13px;color:var(--mut)}
+.pb tr.g td{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);padding-top:18px}
+.nav2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid var(--hair)}
+.nav2 .sp{margin-right:auto;color:var(--mut);font-size:15px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--sage2);border-color:var(--sage2);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-width:1.5px}
+.samples{margin-top:28px;border-top:2px solid var(--sage2);padding-top:18px}
+.samples h3{font-size:17px;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.sgrid button{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--hair);padding:14px 16px;display:block}
+.sgrid button:hover{background:var(--q);border-color:var(--sage2)}
+.sgrid button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sgrid b{display:block;font-size:16px}
+.sgrid span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.welcome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px}
+.agenda{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.agenda li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.agenda li b{color:var(--acc)}
+.agenda li span{color:var(--mut)}
+/* summary page */
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.page{border:1px solid var(--hair);padding:34px 38px;background:var(--bg);max-width:8.5in;margin:0 auto}
+.page header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;border-top:6px solid var(--sage);padding-top:14px;margin-bottom:16px}
+.page header .k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.page header h2{font-size:26px;letter-spacing:.02em;margin-top:2px}
+.page header .who{text-align:right;font-size:13px;color:var(--mut);line-height:1.5}
+.page header .who b{color:var(--ink);font-size:15px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--tint);border-left:6px solid var(--sage2);padding:12px 16px;margin-bottom:16px}
+.verdict.lo{border-color:var(--warn)}
+.verdict .big{font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.verdict .big small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:4px}
+.verdict h3{font-size:19px}
+.verdict p{font-size:14px;margin:2px 0 0}
+.chart{margin:0 0 6px}
+.chart .ttl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline;margin-bottom:6px}
+.chart .ttl h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rows{border-top:1px solid var(--hair)}
+.row{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair)}
+.row .lb{font-size:13.5px;line-height:1.25}
+.row .lb small{display:block;color:var(--mut);font-size:11.5px}
+.row.best .lb b:after{content:"Lowest";font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--sage2);color:var(--acc);padding:0 4px;margin-left:6px;vertical-align:1px}
+.row .tr{display:flex;height:18px;align-items:stretch}
+.row .tr s{display:block;height:100%;margin-right:2px;text-decoration:none}
+.row .tr s:last-child{border-radius:0 4px 4px 0;margin-right:0}
+.row .tr s.c1{background:var(--c1)}.row .tr s.c2{background:var(--c2)}.row .tr s.c3{background:var(--c3)}.row .tr s.c4{background:var(--c4)}
+.row .v{text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.row:hover{background:var(--tint)}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;max-width:280px;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{display:block}
+.tip span{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 26px;margin:16px 0 14px}
+.blk h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding-bottom:4px}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{font-size:14px;line-height:1.4;padding:5px 0 5px 14px;position:relative}
+.blk li:before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--sage2)}
+.blk li.x:before{background:var(--warn)}
+.blk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px;line-height:1.4}
+.blk dt{color:var(--mut)}
+.blk dd{margin:0;font-variant-numeric:tabular-nums}
+.gantt{border-top:1px solid var(--hair);margin-bottom:12px;position:relative}
+.gantt h4{margin:10px 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.gr{display:grid;grid-template-columns:13em minmax(0,1fr);gap:10px;align-items:center;padding:4px 0}
+.gr .gl{font-size:13px;line-height:1.3}
+.gr .gl b{display:block}
+.gr .gl span{color:var(--mut);font-size:12px}
+.gr .gt{position:relative;height:22px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--m) - 1px),var(--hair) calc(var(--m) - 1px) var(--m))}
+.gr .gt i{position:absolute;top:3px;bottom:3px;background:var(--sage2);border-radius:3px}
+.gr .gt i.o{background:var(--char)}
+.gr .gt i.z{background:var(--sage)}
+.gr .gt em{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed var(--warn)}
+.gaxis{display:grid;grid-template-columns:13em minmax(0,1fr);gap:10px;font-size:11.5px;color:var(--mut)}
+.gaxis div{position:relative;height:16px}
+.gaxis div span{position:absolute;transform:translateX(-50%)}
+.gkey{font-size:12px;color:var(--mut);margin:4px 0 0}
+.gkey em{display:inline-block;width:14px;border-top:2px dashed var(--warn);vertical-align:3px;margin-right:4px}
+.page .fine{font-size:11.5px;color:var(--mut);border-top:1px solid var(--hair);padding-top:8px;margin:0;line-height:1.45}
+.detail{margin-top:34px;border-top:2px solid var(--sage2);padding-top:16px}
+.detail h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.detail h3{font-size:17px;margin:22px 0 4px}
+.tw{overflow-x:auto}
+.detail table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+.detail th{text-align:right;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 0 6px 12px;vertical-align:bottom}
+.detail th:first-child,.detail td:first-child{text-align:left;padding-left:0}
+.detail td{border-bottom:1px solid var(--hair);padding:8px 0 8px 12px;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums}
+.detail tr.t td{font-weight:700}
+.detail ol{padding-left:20px;font-size:15px}
+.detail ol li{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+/* about */
+.about{background:var(--char);color:#fff}
+.about h2{font-size:clamp(26px,3vw,34px);margin-bottom:20px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px}
+.ag div{border-top:1px solid var(--sage);padding-top:12px}
+.ag h3{font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:#e3ead8}
+.ag p,.ag li{font-size:16px;color:#f0f0f0}
+.ag ul{margin:0;padding-left:18px}
+.ag li{margin-bottom:4px}
+.about a{color:#fff}
+.about .btn{border-color:#fff;color:#fff}
+.about .btn:hover{background:var(--sage2);border-color:var(--sage2)}
+.foot{font-size:14px;color:var(--mut);padding:20px max(5vw,16px);border-top:1px solid var(--hair)}
+@media(max-width:860px){.ph,.welcome,.cols{grid-template-columns:minmax(0,1fr)}.page{padding:22px 18px}}
+@media(max-width:640px){body{font-size:16px}.verdict{grid-template-columns:minmax(0,1fr)}.steps button{font-size:0;padding-right:4px}.steps button b{font-size:12px;letter-spacing:.04em}.ag{grid-template-columns:minmax(0,1fr)}.page header{grid-template-columns:minmax(0,1fr)}.page header .who{text-align:left}.row{grid-template-columns:minmax(0,1fr) 5em}.row .tr{grid-column:1/-1;grid-row:2}.gr,.gaxis{grid-template-columns:7.5em minmax(0,1fr)}.gr .gl span{display:none}nav .wrap{gap:4px 16px}nav .me{font-size:16px}nav a.l{font-size:14px}nav a.l:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.panel.on{animation:none}}
+@page{size:letter;margin:.4in}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:12px;background:#fff;color:#111}
+  nav,.hero,.steps,.live,.acts,.about,.foot,.detail,.toast,.tip{display:none!important}
+  .band{padding:0!important}
+  .panel{display:none!important}
+  #p4{display:block!important;animation:none}
+  .page{border:0;padding:0;max-width:none}
+  .verdict,.chart,.cols{break-inside:avoid}
+  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
+  .page header{grid-template-columns:minmax(0,1fr) auto!important}.page header .who{text-align:right!important}
+  .row{grid-template-columns:15em minmax(0,1fr) 5.2em!important}.row .lb{font-size:12px}.row .lb small{font-size:10.5px}.row .tr{grid-column:auto!important;grid-row:auto!important}
+  .gr,.gaxis{grid-template-columns:15em minmax(0,1fr)!important}.gr .gl span{display:none!important}.gr .gl{font-size:12px}.gr{padding:2px 0}.gr .gt{height:16px}
+  .page .fine{font-size:9.5px;padding-top:5px}.gkey{margin:2px 0 0}.row{padding:3px 0}.chart .ttl{margin-bottom:3px}.cols{margin:10px 0 8px;gap:10px 22px}.gantt h4{margin:6px 0 4px}
+  .blk li{font-size:12px;padding:2px 0 2px 14px}.blk li:before{top:8px}.blk dl{font-size:12px;gap:2px 10px}.verdict{padding:8px 14px;margin-bottom:10px}.verdict .big{font-size:32px}.verdict p{font-size:12.5px}.page header{margin-bottom:10px}.page header h2{font-size:22px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="me" href="../../">Darin Hendrix</a>
+  <a class="l" href="#tool">Estimator</a>
+  <a class="l" href="#about">About this demo</a>
+  <a class="l" href="../../#contact">Contact</a>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div class="kick">Portfolio demo</div>
+  <h1>VMware exit cost estimator</h1>
+  <p class="lede">Enter your hosts, VMs, licensing and storage, and compare three or five years of staying on VMware under Broadcom's per-core subscriptions with moving to Azure or AWS, either as VMware in the cloud or as native virtual machines. You get a one-page comparison and a phased migration plan.</p>
+  <div class="meta"><span><b>About 5 minutes</b>, or load a sample</span><span><b>5 paths</b> compared at list price</span><span>Runs in your browser; <b>nothing is sent anywhere</b></span></div>
+</div></header>
+
+<main class="band" id="tool" style="padding-top:8px"><div class="wrap">
+  <div class="steps" role="tablist" aria-label="Estimator steps" id="steps"></div>
+  <div class="live hide" id="live" aria-live="polite"></div>
+
+  <!-- 0 start -->
+  <section class="panel" id="p0" aria-labelledby="h0">
+    <div class="welcome">
+      <div>
+        <div class="ph" style="grid-template-columns:1fr;margin-bottom:16px"><div><div class="n">BEFORE WE START</div><h2 id="h0">The renewal quote is a deadline, not just a price</h2></div></div>
+        <p>Since Broadcom moved VMware to per-core subscriptions, many renewals have come back several times higher, with a 16-core minimum per CPU and a minimum order size on top. The real question is rarely "is the cloud cheaper?" It is "what does each path cost over three years, and can we move before the next renewal?"</p>
+        <p>This estimator compares five paths at public list prices: renew VMware, Azure VMware Solution, Azure native VMs, Amazon Elastic VMware Service, and Amazon EC2. Every price and assumption is editable, and the plan shows whether your migration finishes before the renewal date.</p>
+        <fieldset style="margin-top:18px">
+          <legend><label for="org">Organization (optional)</label></legend>
+          <p class="hint" style="margin-bottom:8px">Used only to label your summary. Stays in this browser tab.</p>
+          <input type="text" id="org" maxlength="60" placeholder="For example: Ridgeline Mutual" autocomplete="off">
+        </fieldset>
+        <div class="nav2" style="border-top:0;padding-top:0;margin-top:8px"><button class="btn p" data-go="1">Start with your environment</button></div>
+      </div>
+      <div>
+        <ol class="agenda" aria-label="What you will enter">
+          <li><b>01</b><div>Environment<br><span>Hosts, cores, VM sizes, Windows share, storage</span></div></li>
+          <li><b>02</b><div>VMware and on-premises costs<br><span>Edition, per-core price, minimums, renewal date</span></div></li>
+          <li><b>03</b><div>Cloud assumptions<br><span>Commitment term, Hybrid Benefit, rightsizing, price book</span></div></li>
+          <li><b>04</b><div>Comparison and plan<br><span>Cost by path over 3 or 5 years, and a phased migration plan</span></div></li>
+        </ol>
+        <div class="samples">
+          <h3>Or load a fictional sample</h3>
+          <p class="hint">Made-up organizations, for a quick look at the output.</p>
+          <div class="sgrid" id="samples"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 environment -->
+  <section class="panel" id="p1" aria-labelledby="h1">
+    <div class="ph"><div><div class="n">STEP 1 OF 3</div><h2 id="h1">Your VMware environment</h2></div>
+      <div class="fac"><div class="t">Where to find this</div><p>An RVTools export or vCenter inventory has everything here. Count powered-on VMs you plan to keep, and use consumed storage rather than provisioned.</p></div></div>
+    <div class="grp">Hosts</div>
+    <div class="fields">
+      <div class="f"><label for="hosts">ESXi hosts</label><div class="in"><input type="number" id="hosts" min="1" step="1"></div></div>
+      <div class="f"><label for="cpus">CPUs per host</label><div class="in"><input type="number" id="cpus" min="1" max="8" step="1"></div></div>
+      <div class="f"><label for="cores">Cores per CPU</label><div class="in"><input type="number" id="cores" min="1" max="192" step="1"></div><p class="hint">Broadcom bills at least 16 per CPU.</p></div>
+    </div>
+    <div class="grp">Virtual machines</div>
+    <table class="vmtab"><thead><tr><th>Size</th><th>vCPU</th><th>Memory</th><th>Number of VMs</th></tr></thead>
+      <tbody id="vmrows"></tbody></table>
+    <p class="hint" style="margin-bottom:22px">Group VMs by nearest size. Each maps to an Azure Dsv5 or AWS m7i size with 4 GB per vCPU.</p>
+    <div class="fields">
+      <div class="f"><label for="win">Windows Server share</label><div class="in"><input type="number" id="win" min="0" max="100" step="5"><span class="u">% of vCPU</span></div><p class="hint">The rest is treated as Linux.</p></div>
+      <div class="f"><label for="tib">Storage consumed</label><div class="in"><input type="number" id="tib" min="0" step="5"><span class="u">TiB</span></div></div>
+      <div class="f"><label for="ratio">vCPU per physical core today</label><div class="in"><input type="number" id="ratio" min="1" max="12" step="0.5"><span class="u">to 1</span></div><p class="hint">Used to size VMware-in-cloud hosts.</p></div>
+    </div>
+    <div class="nav2"><span class="sp" id="sum1"></span><button class="btn" data-go="0">Back</button><button class="btn p" data-go="2">Next: VMware costs</button></div>
+  </section>
+
+  <!-- 2 vmware -->
+  <section class="panel" id="p2" aria-labelledby="h2">
+    <div class="ph"><div><div class="n">STEP 2 OF 3</div><h2 id="h2">VMware and on-premises costs</h2></div>
+      <div class="fac"><div class="t">How Broadcom counts</div><p>Subscriptions are per physical core per year, at least 16 cores per CPU. Orders also carry a minimum: 72 cores has been widely reported since April 2025, and some quotes since November 2026 show 96. VCF includes 1 TiB of vSAN per core; VVF includes 0.25 TiB.</p></div></div>
+    <fieldset><legend>Edition at renewal</legend>
+      <div class="opts" id="ed"></div></fieldset>
+    <div class="fields">
+      <div class="f"><label for="upl">Expected change at renewal</label><div class="in"><input type="number" id="upl" min="-50" max="300" step="5"><span class="u">% vs list</span></div><p class="hint">Negative for a negotiated discount.</p></div>
+      <div class="f"><label for="mtr">Months until renewal</label><div class="in"><input type="number" id="mtr" min="0" max="60" step="1"></div><p class="hint">Today's contract is treated as already paid until then.</p></div>
+    </div>
+    <fieldset><legend>Minimum cores per order</legend>
+      <div class="opts" id="minc"></div></fieldset>
+    <fieldset><legend>Storage platform</legend>
+      <div class="opts" id="vsan"></div></fieldset>
+    <div class="grp">Other on-premises costs (your estimates)</div>
+    <div class="fields">
+      <div class="f"><label for="sup">Hardware support, per host per year</label><div class="in"><input type="number" id="sup" min="0" step="250"><span class="u">$</span></div><p class="hint">Server and storage maintenance contracts.</p></div>
+      <div class="f"><label for="fac">Data center, per host per year</label><div class="in"><input type="number" id="fac" min="0" step="100"><span class="u">$</span></div><p class="hint">Power, cooling, space, network share.</p></div>
+      <div class="f"><label for="stc">Storage, per TiB per year</label><div class="in"><input type="number" id="stc" min="0" step="10"><span class="u">$</span></div><p class="hint">Array or vSAN add-on capacity beyond what the license includes.</p></div>
+      <div class="f"><label for="ops">Platform operations staff, per year</label><div class="in"><input type="number" id="ops" min="0" step="10000"><span class="u">$</span></div><p class="hint">Time spent on hosts, storage, patching and upgrades.</p></div>
+      <div class="f"><label for="rf">Months until hardware refresh</label><div class="in"><input type="number" id="rf" min="0" step="1"></div><p class="hint">Beyond the time horizon means none.</p></div>
+      <div class="f"><label for="rfc">Refresh cost per host</label><div class="in"><input type="number" id="rfc" min="0" step="1000"><span class="u">$</span></div><p class="hint">Counted for the share of a 5-year life used within the horizon.</p></div>
+    </div>
+    <div class="note" id="licnote"></div>
+    <div class="nav2"><span class="sp" id="sum2"></span><button class="btn" data-go="1">Back</button><button class="btn p" data-go="3">Next: cloud assumptions</button></div>
+  </section>
+
+  <!-- 3 cloud -->
+  <section class="panel" id="p3" aria-labelledby="h3">
+    <div class="ph"><div><div class="n">STEP 3 OF 3</div><h2 id="h3">Cloud assumptions</h2></div>
+      <div class="fac"><div class="t">Two ways to leave</div><p><b>VMware in the cloud</b> (Azure VMware Solution, Amazon EVS) moves VMs as they are, fast, but you still buy VCF from Broadcom for every host core.</p><p><b>Native VMs</b> (Azure, EC2) end the Broadcom bill, but each VM is converted and tested, so it takes longer.</p></div></div>
+    <fieldset><legend>Compare</legend><div class="opts" id="cl"></div></fieldset>
+    <fieldset><legend>Time horizon</legend><div class="opts" id="hz"></div>
+      <p class="hint">Migration is a one-time cost, so a longer horizon spreads it further. Five years is common for a business case.</p></fieldset>
+    <fieldset><legend>Commitment term for cloud compute</legend><div class="opts" id="term"></div>
+      <p class="hint">Azure reserved instances and reserved AVS hosts; AWS Compute Savings Plans and Instance Savings Plans for EVS hosts. No upfront payment.</p></fieldset>
+    <fieldset><legend>Azure Hybrid Benefit for Windows Server</legend><div class="opts" id="ahb"></div>
+      <p class="hint">Needs Windows Server licenses with Software Assurance or a subscription. AWS has no equivalent on shared instances, so EC2 Windows is priced license-included.</p></fieldset>
+    <div class="fields">
+      <div class="f"><label for="rs">Rightsizing on the way in</label><div class="in"><input type="number" id="rs" min="0" max="60" step="5"><span class="u">% fewer vCPU</span></div><p class="hint">Assessment tools usually find idle and oversized VMs.</p></div>
+      <div class="f"><label for="ovh">Cloud overhead</label><div class="in"><input type="number" id="ovh" min="0" max="50" step="1"><span class="u">% of run cost</span></div><p class="hint">Backup, monitoring, networking and egress.</p></div>
+      <div class="f"><label for="sth">Storage headroom in cloud</label><div class="in"><input type="number" id="sth" min="0" max="100" step="5"><span class="u">%</span></div></div>
+      <div class="f"><label for="opn">Operations effort saved, native</label><div class="in"><input type="number" id="opn" min="0" max="100" step="5"><span class="u">%</span></div><p class="hint">No hosts, storage or hypervisor to run.</p></div>
+      <div class="f"><label for="opv">Operations effort saved, VMware in cloud</label><div class="in"><input type="number" id="opv" min="0" max="100" step="5"><span class="u">%</span></div><p class="hint">Hardware goes away; vSphere skills stay.</p></div>
+      <div class="f"><label for="mcn">Migration cost, native</label><div class="in"><input type="number" id="mcn" min="0" step="50"><span class="u">$ per VM</span></div><p class="hint">Partner labor, testing and cutover.</p></div>
+      <div class="f"><label for="mcv">Migration cost, VMware in cloud</label><div class="in"><input type="number" id="mcv" min="0" step="50"><span class="u">$ per VM</span></div><p class="hint">HCX moves with little change.</p></div>
+      <div class="f"><label for="vn">Pace, native</label><div class="in"><input type="number" id="vn" min="5" step="5"><span class="u">VMs per month</span></div></div>
+      <div class="f"><label for="vv">Pace, VMware in cloud</label><div class="in"><input type="number" id="vv" min="5" step="5"><span class="u">VMs per month</span></div></div>
+    </div>
+    <details id="pbd"><summary style="cursor:pointer;font-weight:700;font-size:17px;padding:8px 0">Price book: list prices used (editable)</summary>
+      <p class="hint" style="margin:6px 0 10px">US list prices, checked 7 to 8 December 2026. Azure from the Azure retail prices feed (East US). AWS from the AWS public price files (EC2 in US East, N. Virginia; EVS in US East, Ohio). Broadcom publishes no rate card, so VMware prices are widely reported list figures. Change any value to match a quote.</p>
+      <div class="tw"><table class="pb"><thead><tr><th>Item</th><th>Price</th><th>Unit and source</th></tr></thead><tbody id="pb"></tbody></table></div>
+      <p style="margin-top:12px"><button class="btn sm" id="pbreset" type="button">Reset prices to defaults</button></p>
+    </details>
+    <div class="nav2"><span class="sp" id="sum3"></span><button class="btn" data-go="2">Back</button><button class="btn p" data-go="4">See the comparison</button></div>
+  </section>
+
+  <!-- 4 results -->
+  <section class="panel" id="p4" aria-labelledby="rh">
+    <div class="acts"><button class="btn p" id="print">Print or save as PDF</button><button class="btn" id="copy">Copy summary as text</button><button class="btn" data-go="3">Change assumptions</button><button class="btn" id="restart">Start over</button></div>
+    <article class="page" id="page"></article>
+    <section class="detail" id="detail"></section>
+  </section>
+</div></main>
+
+<section class="band about" id="about"><div class="wrap">
+  <h2>About this demo</h2>
+  <div class="ag">
+    <div><h3>The problem</h3><p>After Broadcom's licensing changes, VMware customers face renewal quotes based on per-core subscriptions, core minimums and bundled editions. Teams have to decide quickly whether to renew, move VMware as-is to a hyperscaler, or re-platform to native cloud VMs, and the honest answer depends on timing as much as price. Most early conversations compare one renewal quote to one cloud estimate and miss the overlap, the minimums and the migration pace.</p></div>
+    <div><h3>What I built</h3><p>A self-guided version of the VMware exit analysis I have run with clients: an inventory-driven sizing, a five-path comparison over three or five years at list prices, and a wave plan that shows whether the move lands before the renewal date. It flags the traps I see most: core minimums, VCF still being required for VMware in the cloud, Windows licensing, and the cost of running both estates during migration.</p></div>
+    <div><h3>How the math works</h3><ul>
+      <li><b>Stay:</b> billed cores (16 per CPU minimum, then the order minimum) times the per-core price, plus hardware support, data center, storage and operations staff, for the whole horizon, and a hardware refresh if one falls in the window.</li>
+      <li><b>VMware in cloud:</b> hosts sized on cores and memory (80% usable), with a 3-host (Azure) or 4-host (AWS) minimum, plus VCF for every host core. Storage beyond the hosts' vSAN goes to Elastic SAN or FSx for ONTAP.</li>
+      <li><b>Native:</b> vCPU after rightsizing at Dsv5 or m7i rates, Windows at license-included rates unless Hybrid Benefit applies, SSD storage with headroom, and less operations effort.</li>
+      <li><b>Timing:</b> on-premises costs run until the last wave; cloud costs ramp in over the migration. If the move outlasts the renewal date, a one-year bridge renewal is added.</li>
+    </ul></div>
+    <div><h3>Prices, checked December 2026</h3><p>Azure East US: AV64 VCF-BYOL node $11.43 per hour, $66,511 for 1 year or $125,739 for 3 years reserved; AVS now needs a portable VCF subscription from Broadcom. D4s v5 $0.192 per hour Linux, $0.376 Windows. AWS: EVS i4i.metal $10.982 per hour on demand or $5.08 on a 3-year Instance Savings Plan, plus a $0.92 per hour EVS fee, with your own VCF. m7i.xlarge $0.2016 per hour Linux, $0.3856 Windows. VMware: VCF $350 and VVF $135 per core per year are commonly reported list figures. Reported 2026 quotes vary widely, and Broadcom publishes no rate card. All of these are list-price estimates, not quotes.</p></div>
+    <div><h3>Built with AI tools</h3><p>I designed the cost model, sizing rules and wave plan, and built the page with Claude as a coding partner, including pulling current list prices from Azure's and AWS's public price feeds. It is a single static page: no back end, no API keys, no tracking, and nothing you enter leaves your browser. The samples are fictional and contain no client data or employer material.</p></div>
+    <div><h3>What production would need</h3><ul>
+      <li>Import of RVTools or Azure Migrate and AWS Transform discovery data, with per-VM rightsizing from performance history.</li>
+      <li>Live pricing by region and currency, enterprise discounts, and the actual Broadcom quote.</li>
+      <li>Licensing detail for SQL Server, Red Hat and extended security updates, plus labor and operating-model changes.</li>
+      <li>Dependency mapping to build real waves, and a review by finance of the cash-flow view.</li>
+    </ul></div>
+  </div>
+  <div class="acts" style="margin-top:28px"><a class="btn" href="../../">Back to Darin's site</a><a class="btn" href="../copilot-readiness/">Try the Copilot readiness check</a><a class="btn" href="../ai-use-case-discovery/">Try the AI use-case discovery demo</a></div>
+</div></section>
+<div class="foot"><div class="wrap">Demo for illustration only. Not affiliated with or endorsed by Broadcom, VMware, Microsoft or Amazon Web Services. Product names belong to their owners. All figures are estimates at US list prices as checked in December 2026; actual prices, discounts and terms vary and change often.</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H=8760;
+
+/* ---------- price book (US list, checked 2026-12-07/08) ---------- */
+const PB0=[
+ {g:"Broadcom VMware (per core per year)"},
+ {k:"vcf",t:"VMware Cloud Foundation (VCF)",v:350,u:"$ per core per year. Widely reported list; recent quotes reported from about $257 to $402"},
+ {k:"vvf",t:"VMware vSphere Foundation (VVF)",v:135,u:"$ per core per year. Widely reported list; recent quotes reported from about $100 to $296"},
+ {g:"Azure VMware Solution, AV64 node, VCF BYOL (East US)"},
+ {k:"avsH",t:"Pay as you go",v:11.43,u:"$ per node-hour. Azure retail prices"},
+ {k:"avs1",t:"1-year reserved",v:66511,u:"$ per node for the year"},
+ {k:"avs3",t:"3-year reserved",v:125739,u:"$ per node for 3 years"},
+ {g:"Amazon EVS, i4i.metal host (US East, Ohio)"},
+ {k:"evsOD",t:"EC2 i4i.metal, on demand",v:10.982,u:"$ per host-hour. AWS EVS pricing page"},
+ {k:"evs1",t:"EC2 i4i.metal, 1-year plan",v:7.26,u:"$ per host-hour. Estimate: on-demand times the m7i 1-year Instance Savings Plan ratio"},
+ {k:"evs3",t:"EC2 i4i.metal, 3-year Instance Savings Plan",v:5.08,u:"$ per host-hour, no upfront"},
+ {k:"evsF",t:"EVS service fee",v:0.92,u:"$ per host-hour"},
+ {k:"evsR",t:"VPC Route Server endpoints (pair)",v:3548,u:"$ per environment per year (2 x $0.2025 per hour)"},
+ {g:"External datastores for VMware in the cloud"},
+ {k:"avX",t:"Azure Elastic SAN, Premium LRS capacity",v:0.06,u:"$ per GiB-month (East US); base units for performance cost more"},
+ {k:"evX",t:"Amazon FSx for NetApp ONTAP, Single-AZ SSD",v:0.134,u:"$ per GiB-month ($0.125 per GB-month, N. Virginia), before deduplication"},
+ {g:"Azure native VMs, Dsv5 (East US)"},
+ {k:"azP",t:"Linux, pay as you go",v:0.048,u:"$ per vCPU-hour (D4s v5 $0.192)"},
+ {k:"az1",t:"Linux, 1-year reserved",v:0.02962,u:"$ per vCPU-hour (D4s v5 $1,038 per year)"},
+ {k:"az3",t:"Linux, 3-year reserved",v:0.01896,u:"$ per vCPU-hour (D4s v5 $1,993 for 3 years)"},
+ {k:"azW",t:"Windows Server license-included",v:0.046,u:"$ per vCPU-hour on top (D4s v5 Windows $0.376)"},
+ {k:"azS",t:"Premium SSD v2 capacity",v:0.0803,u:"$ per GiB-month (3,000 IOPS baseline included)"},
+ {g:"Amazon EC2, m7i (US East, N. Virginia)"},
+ {k:"awP",t:"Linux, on demand",v:0.0504,u:"$ per vCPU-hour (m7i.xlarge $0.2016)"},
+ {k:"aw1",t:"Linux, 1-year Compute Savings Plan",v:0.03703,u:"$ per vCPU-hour, no upfront (m7i.xlarge $0.14811)"},
+ {k:"aw3",t:"Linux, 3-year Compute Savings Plan",v:0.02556,u:"$ per vCPU-hour, no upfront (m7i.xlarge $0.10224)"},
+ {k:"awW",t:"Windows Server license-included",v:0.046,u:"$ per vCPU-hour on top (m7i.xlarge Windows $0.3856)"},
+ {k:"awS",t:"EBS gp3 capacity",v:0.0859,u:"$ per GiB-month ($0.08 per GB-month)"}
+];
+const NODE={avs:{c:64,r:1024,t:9.5,min:3,n:"AV64"},evs:{c:64,r:1024,t:14,min:4,n:"i4i.metal"}};
+const SIZES=[{k:"s",t:"Small",c:2},{k:"m",t:"Medium",c:4},{k:"l",t:"Large",c:8},{k:"x",t:"Extra large",c:16}];
+const DEF={hosts:12,cpus:2,cores:24,s:100,m:150,l:70,x:20,win:65,tib:120,ratio:4,ed:"vcf",upl:0,mtr:10,minc:72,vsan:"vsan",sup:3500,fac:2400,stc:300,ops:220000,rf:14,rfc:45000,opn:30,opv:20,cl:"both",hz:"5",term:"3",ahb:"y",rs:15,ovh:10,sth:20,mcn:700,mcv:200,vn:40,vv:120};
+const SAMPLES=[
+ {org:"Ridgeline Mutual",d:"Regional insurer. 12 hosts in a colocation site, 340 VMs, VCF quote 15% over list, renewal in 12 months, hardware due in 8.",v:{upl:15,fac:5500,rf:8,rs:25,sth:10,ops:260000,opn:35,mtr:12}},
+ {org:"Cedar Plains Logistics",d:"Small distributor. 3 single-socket hosts, 70 VMs, VVF, renewal in 4 months. Billed for 72 cores, runs 48.",v:{hosts:3,cpus:1,cores:16,s:30,m:28,l:10,x:2,win:80,tib:28,ratio:3,ed:"vvf",upl:10,mtr:4,minc:72,vsan:"array",sup:2500,fac:2000,stc:350,ops:90000,rf:6,rfc:28000,mcn:800,vn:25,vv:60}},
+ {org:"Bluestem Health Network",d:"Hospital group. 36 hosts, 1,150 VMs, VCF, renewal in 15 months, hardware due in 12. A close call.",v:{hosts:36,cpus:2,cores:32,s:320,m:450,l:270,x:110,win:60,tib:600,ratio:3.5,ed:"vcf",upl:10,mtr:15,minc:96,vsan:"vsan",sup:4500,fac:6000,stc:280,ops:650000,opn:35,rf:12,rfc:55000,rs:25,sth:10,mcn:650,vn:100,vv:200}}
+];
+let S={...DEF},P={};
+PB0.forEach(r=>{if(r.k)P[r.k]=r.v});
+let step=0,seen=0;
+
+/* ---------- build inputs ---------- */
+$("#vmrows").innerHTML=SIZES.map(z=>`<tr><td>${z.t}</td><td>${z.c}</td><td>${z.c*4} GB</td><td><input type="number" id="${z.k}" min="0" step="5" aria-label="${z.t} VMs"></td></tr>`).join("")+`<tr class="tot"><td>Total</td><td id="tv"></td><td id="tm"></td><td id="tn"></td></tr>`;
+function chips(id,name,opts){$("#"+id).innerHTML=opts.map(o=>`<label class="chip"><input type="radio" name="${name}" value="${o[0]}"><span>${o[1]}</span></label>`).join("")}
+chips("ed","ed",[["vcf","VMware Cloud Foundation (VCF)"],["vvf","vSphere Foundation (VVF)"]]);
+chips("minc","minc",[["0","None"],["72","72 cores"],["96","96 cores"]]);
+chips("vsan","vsan",[["vsan","vSAN (license capacity counts)"],["array","External array"]]);
+chips("cl","cl",[["both","Azure and AWS"],["az","Azure only"],["aws","AWS only"]]);
+chips("hz","hz",[["3","3 years"],["5","5 years"]]);
+chips("term","term",[["0","Pay as you go"],["1","1 year"],["3","3 years"]]);
+chips("ahb","ahb",[["y","Yes"],["n","No"]]);
+$("#pb").innerHTML=PB0.map(r=>r.g?`<tr class="g"><td colspan="3">${esc(r.g)}</td></tr>`:`<tr><td><label for="pb_${r.k}">${esc(r.t)}</label></td><td><input type="number" id="pb_${r.k}" step="any" min="0"></td><td class="s">${esc(r.u)}</td></tr>`).join("");
+$("#samples").innerHTML=SAMPLES.map((x,i)=>`<button type="button" data-s="${i}"><b>${esc(x.org)}</b><span>${esc(x.d)}</span></button>`).join("");
+
+const NUM=["hosts","cpus","cores","s","m","l","x","win","tib","ratio","upl","mtr","sup","fac","stc","ops","rf","rfc","opn","opv","rs","ovh","sth","mcn","mcv","vn","vv"];
+const RAD=["ed","minc","vsan","cl","hz","term","ahb"];
+function fill(){
+  NUM.forEach(k=>{$("#"+k).value=S[k]});
+  RAD.forEach(k=>{const el=document.querySelector(`input[name=${k}][value="${S[k]}"]`);if(el)el.checked=true});
+  PB0.forEach(r=>{if(r.k)$("#pb_"+r.k).value=P[r.k]});
+}
+function read(){
+  NUM.forEach(k=>{const v=parseFloat($("#"+k).value);S[k]=isFinite(v)?Math.max(0,k==="upl"?v:v):0});
+  const u=parseFloat($("#upl").value);S.upl=isFinite(u)?u:0;
+  RAD.forEach(k=>{const el=document.querySelector(`input[name=${k}]:checked`);if(el)S[k]=el.value});
+  S.minc=+S.minc;S.Y=+S.hz||5;
+  PB0.forEach(r=>{if(r.k){const v=parseFloat($("#pb_"+r.k).value);P[r.k]=isFinite(v)&&v>=0?v:r.v}});
+}
+
+/* ---------- model ---------- */
+function model(){
+  const vms=SIZES.reduce((a,z)=>a+S[z.k],0);
+  const vcpu=SIZES.reduce((a,z)=>a+S[z.k]*z.c,0);
+  const ram=vcpu*4;
+  const keep=1-Math.min(S.rs,90)/100;
+  const cpus=Math.max(1,S.cpus),cores=Math.max(1,S.cores),hosts=Math.max(0,S.hosts);
+  const phys=hosts*cpus*cores, perCpu=hosts*cpus*Math.max(16,cores);
+  const stayCores=Math.max(perCpu,S.minc);
+  const upl=1+S.upl/100;
+  const price=S.ed==="vcf"?P.vcf:P.vvf;
+  const ent=S.ed==="vcf"?1:0.25;
+  const entT=S.vsan==="vsan"?stayCores*ent:0;
+  const billT=Math.max(0,S.tib-entT);
+  const stay={lic:stayCores*price*upl,infra:hosts*(S.sup+S.fac)+S.ops,stor:billT*S.stc};
+  stay.tot=stay.lic+stay.infra+stay.stor;
+  const Y=S.Y,M=12*Y;
+  const refresh=S.rf<M?hosts*S.rfc*Math.min(1,(M-S.rf)/60):0;
+  const term=S.term;
+  const months=a=>a.lic+a.infra+a.stor;
+
+  /* timing */
+  const Dn=vms?2+Math.ceil(vms/Math.max(1,S.vn)):0;
+  const Dv=vms?1+Math.ceil(vms/Math.max(1,S.vv)):0;
+  const licMonths=D=>{if(D<=S.mtr)return Math.min(M,S.mtr);return Math.min(M,S.mtr+12*Math.ceil((D-S.mtr)/12))};
+
+  function vmwCloud(kind){
+    const N=NODE[kind];
+    const needC=vcpu*keep/Math.max(1,S.ratio);
+    const needR=ram*keep;
+    const nc=Math.ceil(needC/N.c),nr=Math.ceil(needR/(N.r*0.8));
+    const n=Math.max(N.min,nc,nr);
+    const why=Math.max(nc,nr)<=N.min?"the host minimum":nr>=nc?"memory":"cores";
+    const xT=Math.max(0,S.tib-n*N.t);
+    const stor=xT*1024*(kind==="avs"?P.avX:P.evX)*12*(1+S.ovh/100);
+    const lc=Math.max(n*N.c,S.minc);
+    let host;
+    if(kind==="avs")host=term==="3"?P.avs3/3:term==="1"?P.avs1:P.avsH*H;
+    else host=((term==="3"?P.evs3:term==="1"?P.evs1:P.evsOD)+P.evsF)*H;
+    let infra=n*host+(kind==="evs"?P.evsR:0);
+    infra=infra*(1+S.ovh/100)+S.ops*(1-S.opv/100);
+    const a={lic:lc*P.vcf*upl,infra,stor,nodes:n,lc,why,host,xT,ops:S.ops*(1-S.opv/100)};
+    a.tot=months(a);return a;
+  }
+  function native(kind){
+    const rate=kind==="az"?(term==="3"?P.az3:term==="1"?P.az1:P.azP):(term==="3"?P.aw3:term==="1"?P.aw1:P.awP);
+    const wr=kind==="az"?(S.ahb==="y"?0:P.azW):P.awW;
+    const v=vcpu*keep;
+    const comp=v*rate*H;
+    const win=v*S.win/100*wr*H;
+    const st=S.tib*(1+S.sth/100)*1024*(kind==="az"?P.azS:P.awS)*12;
+    const o=1+S.ovh/100;
+    const a={lic:win*o,infra:comp*o+S.ops*(1-S.opn/100),stor:st*o,v,win,ops:S.ops*(1-S.opn/100)};
+    a.tot=months(a);return a;
+  }
+  function tco(a,D,vmwPath){
+    const run=(M-D)/12+0.5*D/12;
+    const lm=(vmwPath&&S.ed==="vcf")?0:licMonths(D);
+    const overlap=stay.infra*D/12+stay.stor*D/12+stay.lic*lm/12;
+    const mig=vms*(vmwPath?S.mcv:S.mcn);
+    const opsAdj=a.ops*0.5*D/12; /* on-prem staff already counted during migration */
+    return {lic:a.lic*run,infra:a.infra*run-opsAdj,stor:a.stor*run,one:overlap+mig,overlap,mig,lm,run,tot:a.tot*run-opsAdj+overlap+mig};
+  }
+  const paths=[];
+  paths.push({id:"stay",n:"Renew VMware",sub:(S.ed==="vcf"?"VCF":"VVF")+" on premises",an:stay,t:{lic:stay.lic*Y,infra:stay.infra*Y,stor:stay.stor*Y,one:refresh,refresh,tot:stay.tot*Y+refresh},D:0});
+  if(S.cl!=="aws"){const a=vmwCloud("avs");paths.push({id:"avs",n:"Azure VMware Solution",sub:a.nodes+" × AV64 + VCF",an:a,t:tco(a,Dv,true),D:Dv,vm:true,cloud:"Azure"});
+    const b=native("az");paths.push({id:"az",n:"Azure native VMs",sub:"Dsv5"+(S.ahb==="y"?", Hybrid Benefit":""),an:b,t:tco(b,Dn,false),D:Dn,cloud:"Azure"});}
+  if(S.cl!=="az"){const a=vmwCloud("evs");paths.push({id:"evs",n:"Amazon EVS",sub:a.nodes+" × i4i.metal + VCF",an:a,t:tco(a,Dv,true),D:Dv,vm:true,cloud:"AWS"});
+    const b=native("aws");paths.push({id:"aws",n:"Amazon EC2",sub:"m7i, license-included Windows",an:b,t:tco(b,Dn,false),D:Dn,cloud:"AWS"});}
+  const clouds=paths.filter(p=>p.id!=="stay");
+  const best=paths.reduce((a,b)=>b.t.tot<a.t.tot?b:a);
+  const bestCloud=clouds.reduce((a,b)=>b.t.tot<a.t.tot?b:a);
+  return {Y,refresh,vms,vcpu,ram,phys,perCpu,stayCores,price,ent,entT,billT,stay,paths,best,bestCloud,Dn,Dv,keep,licMonths};
+}
+
+/* ---------- format ---------- */
+const money=n=>{const a=Math.abs(n),s=n<0?"−":"";if(a>=1e6)return s+"$"+(a/1e6).toFixed(a>=1e7?1:2)+"M";if(a>=1e3)return s+"$"+Math.round(a/1e3)+"K";return s+"$"+Math.round(a)};
+const full=n=>"$"+Math.round(n).toLocaleString("en-US");
+const int=n=>Math.round(n).toLocaleString("en-US");
+const TERM={"0":"pay as you go","1":"1-year commitment","3":"3-year commitment"};
+
+/* ---------- live strip & notes ---------- */
+function live(){
+  const m=model();
+  $("#tv").textContent=int(m.vcpu)+" vCPU";$("#tm").textContent=int(m.ram)+" GB";$("#tn").textContent=int(m.vms)+" VMs";
+  const L=$("#live");
+  if(step>=1&&step<=3){L.classList.remove("hide");
+    L.innerHTML=`<div><span>Billed cores</span> <b>${int(m.stayCores)}</b>${m.stayCores>m.phys?` <span>(${int(m.phys)} physical)</span>`:""}</div><div><span>Renew VMware, ${m.Y} years</span> <b>${money(m.paths[0].t.tot)}</b></div><div><span>Lowest cloud path</span> <b>${esc(m.bestCloud.n)}, ${money(m.bestCloud.t.tot)}</b></div>`;
+  }else L.classList.add("hide");
+  const n=$("#licnote"),ex=m.stayCores-m.phys;
+  let t=`Broadcom bills <b>${int(m.stayCores)} cores</b> for your ${int(m.phys)} physical cores: ${full(m.stay.lic)} a year at ${full(m.price*(1+S.upl/100))} per core.`;
+  if(ex>0)t+=` That includes <b>${int(ex)} cores you don't have</b> (${m.perCpu>m.phys?"16-core-per-CPU rule":""}${m.perCpu>m.phys&&m.stayCores>m.perCpu?" and ":""}${m.stayCores>m.perCpu?S.minc+"-core order minimum":""}), costing ${full(ex*m.price*(1+S.upl/100))} a year.`;
+  if(S.vsan==="vsan")t+=` The license includes ${int(m.entT)} TiB of vSAN; ${int(m.billT)} TiB is billed as extra storage.`;
+  n.innerHTML=t;n.classList.toggle("bad",ex>0);
+  $("#sum1").textContent=`${int(m.vms)} VMs, ${int(m.vcpu)} vCPU, ${int(S.tib)} TiB`;
+  $("#sum2").textContent=`VMware ${money(m.stay.tot)} a year all in`;
+  $("#sum3").textContent=`Native migration about ${m.Dn} months, VMware in cloud about ${m.Dv}`;
+}
+
+/* ---------- results ---------- */
+const CAT=[["lic","Licensing (VMware, Windows)","c1"],["infra","Compute, infrastructure and operations","c2"],["stor","Storage","c3"],["one","One-time: migration, overlap, refresh","c4"]];
+function waves(m,p){
+  const D=p.D,vms=m.vms,mob=p.vm?1:2;
+  const mig=D-mob;
+  const w=[];
+  w.push({n:"Mobilize",d:p.vm?"Landing zone, HCX, network extension, wave grouping":"Landing zone, discovery and dependency mapping, wave grouping",s:0,e:mob,k:"z",vm:0});
+  const shares=[["Wave 1: pilot",0.1,"Dev/test and low-risk apps; prove runbooks"],["Wave 2: core apps",0.4,"General business apps by dependency group"],["Wave 3: critical",0.5,"Databases, large and critical systems"]];
+  let s=mob,acc=0;
+  shares.forEach((x,i)=>{const cnt=i===2?vms-acc:Math.round(vms*x[1]);acc+=cnt;const len=Math.max(1,Math.round(mig*x[1]));const e=i===2?D:Math.min(D,s+len);w.push({n:x[0],d:x[2],s,e,vm:cnt,k:""});s=e});
+  w.push({n:p.vm?"Exit and modernize":"Exit and optimize",d:p.vm?"Release on-prem hosts; then move VMs to native or PaaS over time":"Decommission hosts, end VMware, buy reservations, rightsize",s:D,e:D+2,k:"o",vm:0});
+  return w;
+}
+function render(){
+  const m=model();const ps=m.paths;
+  const stay=ps[0],best=m.best,bc=m.bestCloud;
+  const sav=stay.t.tot-bc.t.tot;
+  const org=$("#org").value.trim()||"Your organization";
+  const today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const max=Math.max(...ps.map(p=>p.t.tot))||1;
+  const late=bc.D>S.mtr;
+  let vt,vp,cls="";
+  const pct=Math.abs(sav)/stay.t.tot;
+  if(pct<0.05){cls=sav>0?"":" lo";vt=`Close call: ${esc(bc.n)} is within ${Math.max(1,Math.round(pct*100))}% of renewing over ${m.Y} years`;
+    vp=`${sav>0?"Moving saves":"Moving costs"} about ${money(Math.abs(sav))} over ${m.Y} years at list prices. The result turns on migration pace, rightsizing, storage tier and your negotiated prices, so test those first. Run rate after the move: ${money(bc.an.tot)} a year vs ${money(stay.an.tot)}.`;}
+  else if(sav>0){vt=`${esc(bc.n)} is lowest: about ${money(sav)} less than renewing over ${m.Y} years`;
+    vp=`${Math.round(sav/stay.t.tot*100)}% below the renewal path at list prices, including migration and ${bc.D} months of running both. Steady-state run rate after the move: ${money(bc.an.tot)} a year vs ${money(stay.an.tot)}.`;}
+  else{cls=" lo";vt=`Renewing is lowest over ${m.Y} years at these inputs`;vp=`The best cloud path, ${esc(bc.n)}, costs ${money(-sav)} more over ${m.Y} years. Use the estimate to negotiate the renewal term and price, and revisit when hardware is due.`;}
+  const rows=ps.map(p=>{const segs=CAT.map(c=>{const v=p.t[c[0]]||0;return v>0?`<s class="${c[2]}" style="width:${(v/max*100).toFixed(2)}%" ></s>`:""}).join("");
+    return `<div class="row${p===best?" best":""}" data-p="${p.id}" tabindex="0"><div class="lb"><b>${esc(p.n)}</b><small>${esc(p.sub)}</small></div><div class="tr">${segs}</div><div class="v">${money(p.t.tot)}</div></div>`}).join("");
+  const drivers=[];
+  const ex=m.stayCores-m.phys;
+  if(ex>0)drivers.push({x:1,t:`<b>Core minimums:</b> you pay for ${int(m.stayCores)} cores but run ${int(m.phys)}, about ${money(ex*m.price*(1+S.upl/100))} a year for capacity you don't have.`});
+  drivers.push({t:`<b>VMware licensing</b> is ${Math.round(stay.an.lic/stay.an.tot*100)}% of today's run cost (${money(stay.an.lic)} a year).`});
+  const vmp=ps.filter(p=>p.vm);
+  if(vmp.length){const v=vmp.reduce((a,b)=>b.t.tot<a.t.tot?b:a);drivers.push({x:1,t:`<b>VMware in the cloud still needs VCF:</b> ${int(v.an.lc)} cores for ${v.an.nodes} hosts, ${money(v.an.lic)} a year${S.ed==="vvf"?", and VVF is not accepted":""}. Host count is set by ${v.an.why}${v.an.xT>0?`, with ${int(v.an.xT)} TiB on external datastores`:""}.`});}
+  if(m.refresh)drivers.push({t:`<b>Hardware refresh</b> at month ${S.rf} adds ${money(m.refresh)} to the renewal path (share of a 5-year life used in the window). Cloud paths assume support is extended until exit instead.`});
+  const az=ps.find(p=>p.id==="az"),aw=ps.find(p=>p.id==="aws");
+  if(az&&aw)drivers.push({t:`<b>Windows:</b> ${S.ahb==="y"?`Hybrid Benefit saves ${money(az.an.v*S.win/100*P.azW*8760*(1+S.ovh/100))} a year on Azure. EC2 has no equivalent on shared instances, so it pays ${money(aw.an.lic)} a year for license-included Windows.`:`license-included Windows adds ${money(az.an.lic)} a year on Azure and ${money(aw.an.lic)} on EC2.`}`});
+  else if(az)drivers.push({t:`<b>Windows on Azure:</b> ${S.ahb==="y"?"Hybrid Benefit applied, so no Windows charge in compute.":`license-included adds ${money(az.an.lic)} a year.`}`});
+  else if(aw)drivers.push({t:`<b>Windows on EC2:</b> license-included adds ${money(aw.an.lic)} a year.`});
+  if(late)drivers.push({x:1,t:`<b>Timing risk:</b> the ${esc(bc.n)} move takes about ${bc.D} months, past the renewal in ${S.mtr}. Plan a 1-year bridge renewal${bc.vm&&S.ed==="vcf"?" (or port VCF to the cloud hosts)":""}; it is in the estimate.`});
+  else drivers.push({t:`<b>Timing:</b> the ${esc(bc.n)} move takes about ${bc.D} months and can finish before the renewal in ${S.mtr} months.`});
+  const W=waves(m,bc);const span=Math.max(W[W.length-1].e,S.mtr+1,6);
+  const mw=(100/span).toFixed(4)+"%";
+  const ticks=[];const stp=span>24?6:span>12?3:span>6?2:1;for(let i=0;i<=span;i+=stp)ticks.push(i);
+  const gantt=W.map(w=>`<div class="gr"><div class="gl"><b>${esc(w.n)}${w.vm?` · ${int(w.vm)} VMs`:""}</b><span>${esc(w.d)}</span></div><div class="gt" style="--m:${mw}"><i class="${w.k}" style="left:${(w.s/span*100).toFixed(2)}%;width:${Math.max(1.5,(w.e-w.s)/span*100).toFixed(2)}%" title="Months ${w.s} to ${w.e}"></i>${S.mtr<=span?`<em style="left:${(S.mtr/span*100).toFixed(2)}%"></em>`:""}</div></div>`).join("");
+  const sz=bc.vm?`<dt>Hosts</dt><dd>${bc.an.nodes} × ${bc.id==="avs"?"AV64":"i4i.metal"} (set by ${esc(bc.an.why)})</dd><dt>VCF cores</dt><dd>${int(bc.an.lc)}</dd>`:`<dt>vCPU after rightsizing</dt><dd>${int(bc.an.v)} (from ${int(m.vcpu)})</dd><dt>Storage</dt><dd>${int(S.tib*(1+S.sth/100))} TiB SSD</dd>`;
+  $("#page").innerHTML=`
+  <header><div><div class="k">VMware exit cost estimate · list prices</div><h2>${esc(org)}</h2></div><div class="who"><b>${today}</b><br>${int(m.vms)} VMs · ${int(S.hosts)} hosts · ${int(S.tib)} TiB<br>${m.Y}-year horizon · cloud on ${TERM[S.term]}</div></header>
+  <div class="verdict${cls}"><div class="big">${money(Math.abs(sav))}<small>${m.Y}-year ${sav>0?"saving":"premium"}</small></div><div><h3>${vt}</h3><p>${vp}</p></div></div>
+  <div class="chart"><div class="ttl"><h4>${m.Y}-year cost by path</h4><div class="legend">${CAT.map(c=>`<span><i style="background:var(--${c[2]})"></i>${c[1]}</span>`).join("")}</div></div>
+    <div class="rows" id="rows">${rows}</div></div>
+  <div class="cols"><div class="blk"><h4>What drives the result</h4><ul>${drivers.map(d=>`<li${d.x?' class="x"':""}>${d.t}</li>`).join("")}</ul></div>
+    <div class="blk"><h4>Recommended path: ${esc(bc.n)}</h4><dl><dt>Run rate after move</dt><dd>${full(bc.an.tot)} a year</dd><dt>Today, renewed</dt><dd>${full(stay.an.tot)} a year</dd>${sz}<dt>Migration</dt><dd>about ${bc.D} months, ${money(bc.t.mig)} one-time</dd><dt>Running both</dt><dd>${money(bc.t.overlap)}</dd></dl></div></div>
+  <div class="gantt"><h4>Phased migration plan · ${esc(bc.n)} · months from today</h4>${gantt}
+    <div class="gaxis"><span></span><div>${ticks.map(t=>`<span style="left:${(t/span*100).toFixed(2)}%">${t}</span>`).join("")}</div></div>
+    <p class="gkey"><em></em>VMware renewal date (month ${S.mtr})</p></div>
+  <p class="fine">Estimate at US list prices checked December 2026 (Azure East US; AWS US East), excluding taxes, discounts and application licensing other than Windows Server. Operations, data center and hardware figures are user estimates. VMware prices are reported list figures; Broadcom publishes no rate card. Cloud compute on ${TERM[S.term]}. Not a quote. Fictional or user-entered data; prepared with a demo by Darin Hendrix.</p>`;
+
+  /* detail */
+  const head=`<tr><th>Path</th><th>Licensing</th><th>Compute, infra and ops</th><th>Storage</th><th>One-time</th><th>${m.Y}-year total</th><th>Run rate a year</th></tr>`;
+  const body=ps.map(p=>`<tr${p===best?' class="t"':""}><td>${esc(p.n)}<br><small style="color:var(--mut)">${esc(p.sub)}</small></td><td>${full(p.t.lic)}</td><td>${full(p.t.infra)}</td><td>${full(p.t.stor)}</td><td>${full(p.t.one)}</td><td>${full(p.t.tot)}</td><td>${full(p.an.tot)}</td></tr>`).join("");
+  const plan=W.map(w=>`<li><b>${esc(w.n)}</b> (months ${w.s} to ${w.e}${w.vm?`, ${int(w.vm)} VMs`:""}): ${esc(w.d)}.</li>`).join("");
+  $("#detail").innerHTML=`<h2>Details</h2><p class="hint" style="font-size:15px">The table behind the chart. "One-time" is the hardware refresh share for the renewal path, and for cloud paths the per-VM migration cost plus on-premises costs that keep running until the last wave${S.ed==="vcf"?" (for VMware-in-cloud paths, VCF is assumed to move with you, so no license overlap)":""}.</p>
+  <div class="tw"><table>${head}${body}</table></div>
+  <h3>Sizing</h3><div class="tw"><table><tr><th>Item</th><th>Value</th></tr>
+   <tr><td>Physical cores today / billed by Broadcom</td><td>${int(m.phys)} / ${int(m.stayCores)}</td></tr>
+   <tr><td>vSAN capacity included with license</td><td>${S.vsan==="vsan"?int(m.entT)+" TiB":"n/a (external array)"}</td></tr>
+   <tr><td>VMs / vCPU / memory</td><td>${int(m.vms)} / ${int(m.vcpu)} / ${int(m.ram)} GB</td></tr>
+   ${ps.filter(p=>p.vm).map(p=>`<tr><td>${esc(p.n)} hosts (set by ${esc(p.an.why)})</td><td>${p.an.nodes} hosts, ${int(p.an.lc)} VCF cores, ${full(p.an.host)} per host a year${p.an.xT>0?`, ${int(p.an.xT)} TiB on ${p.id==="avs"?"Elastic SAN":"FSx for ONTAP"}`:""}</td></tr>`).join("")}
+   <tr><td>Hardware refresh counted on the renewal path</td><td>${m.refresh?full(m.refresh)+` (month ${S.rf}, ${int(S.hosts)} hosts)`:`none within ${m.Y} years`}</td></tr>
+   ${ps.filter(p=>!p.vm&&p.id!=="stay").map(p=>`<tr><td>${esc(p.n)} vCPU after ${S.rs}% rightsizing</td><td>${int(p.an.v)}</td></tr>`).join("")}
+   <tr><td>Migration time, native / VMware in cloud</td><td>${m.Dn} / ${m.Dv} months</td></tr>
+   <tr><td>VMware license months paid on native paths</td><td>${m.licMonths(m.Dn)} (renewal at month ${S.mtr})</td></tr></table></div>
+  <h3>Phased plan for ${esc(bc.n)}</h3><ol>${plan}</ol>
+  <h3>Before you take this to a steering meeting</h3><ol>
+   <li>Replace the VMware price with your actual Broadcom quote, including term length and any multi-year commitment.</li>
+   <li>Run Azure Migrate or AWS Transform discovery for performance-based rightsizing; the ${S.rs}% here is an assumption.</li>
+   <li>Ask your Microsoft or AWS team about migration funding and credits, which can offset a large share of the one-time cost.</li>
+   <li>Check SQL Server, Red Hat and other licenses, which this estimate leaves out.</li></ol>`;
+  bindTips(m);
+}
+const tip=$("#tip");
+function bindTips(m){
+  document.querySelectorAll("#rows .row").forEach(r=>{
+    const p=m.paths.find(x=>x.id===r.dataset.p);
+    const html=`<b>${esc(p.n)}</b>${CAT.map(c=>`<span>${c[1]}<em style="font-style:normal">${money(p.t[c[0]]||0)}</em></span>`).join("")}<span><strong>${m.Y}-year total</strong><strong>${money(p.t.tot)}</strong></span>`;
+    const show=e=>{tip.innerHTML=html;tip.classList.add("on");const x=e.clientX||r.getBoundingClientRect().left+200,y=e.clientY||r.getBoundingClientRect().top;tip.style.left=Math.min(x+14,innerWidth-290)+"px";tip.style.top=(y+14)+"px"};
+    r.addEventListener("mousemove",show);r.addEventListener("focus",show);
+    r.addEventListener("mouseleave",()=>tip.classList.remove("on"));r.addEventListener("blur",()=>tip.classList.remove("on"));
+  });
+}
+function text(){
+  const m=model();const org=$("#org").value.trim()||"Your organization";
+  const L=[`VMware exit cost estimate: ${org} (US list prices, December 2026)`,`${int(m.vms)} VMs, ${int(S.hosts)} hosts, ${int(S.tib)} TiB; ${m.Y}-year horizon; cloud on ${TERM[S.term]}`,"",`${m.Y}-year cost by path:`];
+  m.paths.forEach(p=>L.push(`- ${p.n} (${p.sub}): ${full(p.t.tot)} over ${m.Y} years; ${full(p.an.tot)} a year after the move`));
+  const bc=m.bestCloud;L.push("",`Lowest cloud path: ${bc.n}, about ${bc.D} months to migrate. Renewal in ${S.mtr} months.`);
+  waves(m,bc).forEach(w=>L.push(`- ${w.n}: months ${w.s} to ${w.e}${w.vm?`, ${w.vm} VMs`:""}`));
+  L.push("","Estimate only, not a quote. Made with a portfolio demo by Darin Hendrix.");
+  return L.join("\n");
+}
+
+/* ---------- steps ---------- */
+const NAMES=["Start","Environment","VMware costs","Cloud","Comparison"];
+function drawSteps(){$("#steps").innerHTML=NAMES.map((n,i)=>`<button role="tab" aria-selected="${i===step}" class="${i===step?"on":i<=seen?"done":""}" data-go="${i}"><b>${String(i).padStart(2,"0")}</b>${n}</button>`).join("")}
+function go(i,scroll=true){read();step=i;seen=Math.max(seen,i);document.querySelectorAll(".panel").forEach((p,j)=>p.classList.toggle("on",j===i));drawSteps();live();if(i===4)render();if(scroll&&i!==0)$("#tool").scrollIntoView({behavior:"smooth"})}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-s]");if(s){const x=SAMPLES[+s.dataset.s];S={...DEF,...x.v};PB0.forEach(r=>{if(r.k)P[r.k]=r.v});$("#org").value=x.org;fill();seen=4;go(4);toast("Sample loaded: "+x.org);return}
+  const g=e.target.closest("[data-go]");if(g){go(+g.dataset.go)}
+});
+document.addEventListener("input",e=>{if(e.target.closest("#tool")){read();live()}});
+document.addEventListener("change",e=>{if(e.target.closest("#tool")){read();live()}});
+$("#print").addEventListener("click",()=>window.print());
+$("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text());toast("Summary copied")}catch(_){toast("Copy not available in this browser")}});
+$("#restart").addEventListener("click",()=>{S={...DEF};PB0.forEach(r=>{if(r.k)P[r.k]=r.v});$("#org").value="";fill();seen=0;go(0)});
+$("#pbreset").addEventListener("click",()=>{PB0.forEach(r=>{if(r.k)P[r.k]=r.v});fill();live();toast("Prices reset")});
+fill();go(0,false);
+})();
+</script>
+</body>
+</html>
