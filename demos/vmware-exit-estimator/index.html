@@ -105,6 +105,14 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
 .agenda li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
 .agenda li b{color:var(--acc)}
 .agenda li span{color:var(--mut)}
+.qm{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--sage2);color:var(--acc);font-size:12.5px;font-weight:700;margin-left:6px;vertical-align:1px;letter-spacing:0;text-transform:none;line-height:1}
+.qm:hover,.qm[aria-expanded=true]{background:var(--sage2);color:#fff}
+.qm:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pop{position:absolute;z-index:8;width:min(330px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1.5px solid var(--sage2);border-top:4px solid var(--sage2);padding:10px 12px;font-size:14px;line-height:1.45;font-weight:400;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.pop[hidden]{display:none}
+.pop p{margin:0 0 6px}
+.pop a{color:var(--acc);font-weight:700}
+.fac a{color:var(--acc);font-weight:700}
 /* summary page */
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
 .page{border:1px solid var(--hair);padding:34px 38px;background:var(--bg);max-width:8.5in;margin:0 auto}
@@ -198,7 +206,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
 @media print{
   :root{color-scheme:light}
   body{font-size:12px;background:#fff;color:#111}
-  nav,.hero,.steps,.live,.acts,.about,.foot,.detail,.toast,.tip{display:none!important}
+  nav,.hero,.steps,.live,.acts,.about,.foot,.detail,.toast,.tip,.qm,.pop{display:none!important}
   .band{padding:0!important}
   .panel{display:none!important}
   #p4{display:block!important;animation:none}
@@ -219,6 +227,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
   <a class="me" href="../../">Darin Hendrix</a>
   <a class="l" href="#tool">Estimator</a>
   <a class="l" href="#about">About this demo</a>
+  <a class="l" href="guide.html">Field guide</a>
   <a class="l" href="../../#contact">Contact</a>
 </div></nav>
 
@@ -226,7 +235,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
   <div class="kick">Portfolio demo</div>
   <h1>VMware exit cost estimator</h1>
   <p class="lede">Enter your hosts, VMs, licensing and storage, and compare three or five years of staying on VMware under Broadcom's per-core subscriptions with moving to Azure or AWS, either as VMware in the cloud or as native virtual machines. You get a one-page comparison and a phased migration plan.</p>
-  <div class="meta"><span><b>About 5 minutes</b>, or load a sample</span><span><b>5 paths</b> compared at list price</span><span>Runs in your browser; <b>nothing is sent anywhere</b></span></div>
+  <div class="meta"><span><b>About 5 minutes</b>, or load a sample</span><span><b>5 paths</b> compared at list price</span><span>Runs in your browser; <b>nothing is sent anywhere</b></span><span><a href="guide.html"><b>Field guide</b></a> explains every input</span></div>
 </div></header>
 
 <main class="band" id="tool" style="padding-top:8px"><div class="wrap">
@@ -266,7 +275,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
   <!-- 1 environment -->
   <section class="panel" id="p1" aria-labelledby="h1">
     <div class="ph"><div><div class="n">STEP 1 OF 3</div><h2 id="h1">Your VMware environment</h2></div>
-      <div class="fac"><div class="t">Where to find this</div><p>An RVTools export or vCenter inventory has everything here. Count powered-on VMs you plan to keep, and use consumed storage rather than provisioned.</p></div></div>
+      <div class="fac"><div class="t">Where to find this</div><p>An RVTools export or vCenter inventory has everything here. Count powered-on VMs you plan to keep, and use consumed storage rather than provisioned.</p><p><a href="guide.html#env">Field guide: where to find each number</a></p></div></div>
     <div class="grp">Hosts</div>
     <div class="fields">
       <div class="f"><label for="hosts">ESXi hosts</label><div class="in"><input type="number" id="hosts" min="1" step="1"></div></div>
@@ -274,7 +283,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
       <div class="f"><label for="cores">Cores per CPU</label><div class="in"><input type="number" id="cores" min="1" max="192" step="1"></div><p class="hint">Broadcom bills at least 16 per CPU.</p></div>
     </div>
     <div class="grp">Virtual machines</div>
-    <table class="vmtab"><thead><tr><th>Size</th><th>vCPU</th><th>Memory</th><th>Number of VMs</th></tr></thead>
+    <table class="vmtab"><thead><tr><th>Size</th><th>vCPU</th><th>Memory</th><th>Number of VMs <span id="vms"></span></th></tr></thead>
       <tbody id="vmrows"></tbody></table>
     <p class="hint" style="margin-bottom:22px">Group VMs by nearest size. Each maps to an Azure Dsv5 or AWS m7i size with 4 GB per vCPU.</p>
     <div class="fields">
@@ -288,7 +297,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
   <!-- 2 vmware -->
   <section class="panel" id="p2" aria-labelledby="h2">
     <div class="ph"><div><div class="n">STEP 2 OF 3</div><h2 id="h2">VMware and on-premises costs</h2></div>
-      <div class="fac"><div class="t">How Broadcom counts</div><p>Subscriptions are per physical core per year, at least 16 cores per CPU. Orders also carry a minimum: 72 cores has been widely reported since April 2025, and some quotes since November 2026 show 96. VCF includes 1 TiB of vSAN per core; VVF includes 0.25 TiB.</p></div></div>
+      <div class="fac"><div class="t">How Broadcom counts</div><p>Subscriptions are per physical core per year, at least 16 cores per CPU. Orders also carry a minimum: 72 cores has been widely reported since April 2025, and some quotes since November 2026 show 96. VCF includes 1 TiB of vSAN per core; VVF includes 0.25 TiB.</p><p><a href="guide.html#vmw">Field guide: what each cost includes</a></p></div></div>
     <fieldset><legend>Edition at renewal</legend>
       <div class="opts" id="ed"></div></fieldset>
     <div class="fields">
@@ -315,7 +324,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
   <!-- 3 cloud -->
   <section class="panel" id="p3" aria-labelledby="h3">
     <div class="ph"><div><div class="n">STEP 3 OF 3</div><h2 id="h3">Cloud assumptions</h2></div>
-      <div class="fac"><div class="t">Two ways to leave</div><p><b>VMware in the cloud</b> (Azure VMware Solution, Amazon EVS) moves VMs as they are, fast, but you still buy VCF from Broadcom for every host core.</p><p><b>Native VMs</b> (Azure, EC2) end the Broadcom bill, but each VM is converted and tested, so it takes longer.</p></div></div>
+      <div class="fac"><div class="t">Two ways to leave</div><p><b>VMware in the cloud</b> (Azure VMware Solution, Amazon EVS) moves VMs as they are, fast, but you still buy VCF from Broadcom for every host core.</p><p><b>Native VMs</b> (Azure, EC2) end the Broadcom bill, but each VM is converted and tested, so it takes longer.</p><p><a href="guide.html#cloud">Field guide: choosing these assumptions</a></p></div></div>
     <fieldset><legend>Compare</legend><div class="opts" id="cl"></div></fieldset>
     <fieldset><legend>Time horizon</legend><div class="opts" id="hz"></div>
       <p class="hint">Migration is a one-time cost, so a longer horizon spreads it further. Five years is common for a business case.</p></fieldset>
@@ -370,7 +379,7 @@ input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--s
       <li>Dependency mapping to build real waves, and a review by finance of the cash-flow view.</li>
     </ul></div>
   </div>
-  <div class="acts" style="margin-top:28px"><a class="btn" href="../../">Back to Darin's site</a><a class="btn" href="../copilot-readiness/">Try the Copilot readiness check</a><a class="btn" href="../ai-use-case-discovery/">Try the AI use-case discovery demo</a></div>
+  <div class="acts" style="margin-top:28px"><a class="btn" href="../../">Back to Darin's site</a><a class="btn" href="guide.html">Read the field guide</a><a class="btn" href="../copilot-readiness/">Try the Copilot readiness check</a><a class="btn" href="../ai-use-case-discovery/">Try the AI use-case discovery demo</a></div>
 </div></section>
 <div class="foot"><div class="wrap">Demo for illustration only. Not affiliated with or endorsed by Broadcom, VMware, Microsoft or Amazon Web Services. Product names belong to their owners. All figures are estimates at US list prices as checked in December 2026; actual prices, discounts and terms vary and change often.</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -673,6 +682,33 @@ $("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writ
 $("#restart").addEventListener("click",()=>{S={...DEF};PB0.forEach(r=>{if(r.k)P[r.k]=r.v});$("#org").value="";fill();seen=0;go(0)});
 $("#pbreset").addEventListener("click",()=>{PB0.forEach(r=>{if(r.k)P[r.k]=r.v});fill();live();toast("Prices reset")});
 fill();go(0,false);
+})();
+</script>
+<div class="pop" id="pop" role="dialog" aria-label="Field help" hidden></div>
+<script>
+(function(){
+"use strict";
+const TIPS={"cpus": "Processor sockets per host, not cores. RVTools vHost tab, column \"# CPU\". Usually 2.", "cores": "Physical cores per processor (ignore hyperthreads). RVTools vHost, \"Cores per CPU\". Broadcom bills at least 16 per CPU even if you have fewer.", "vms": "Count powered-on VMs by vCPU in RVTools vInfo (CPUs column) and round to the nearest size: 1 vCPU is Small, 3 is Medium, 6 is Large, 12 or more is Extra large. Put memory-heavy VMs in the size that matches their memory.", "win": "Add up the vCPU of Windows Server VMs (RVTools vInfo, \"OS according to the VMware Tools\") and divide by total vCPU. A VM count is a fair stand-in.", "tib": "Data actually used, not provisioned disk size. Sum \"In Use MiB\" in RVTools vInfo and divide by 1,048,576 to get TiB.", "ratio": "Total vCPU of powered-on VMs divided by physical cores (hosts × CPUs × cores). RVTools vHost has a \"vCPUs per Core\" column. 3 to 5 is typical. Only used to size VMware-in-cloud hosts.", "ed": "The product on your Broadcom quote: VCF (full bundle, $350 per core list) or VVF (smaller bundle, $135). VMware in the cloud always needs VCF.", "upl": "How your quoted per-core price compares with list: (quoted price ÷ list − 1) × 100. A VCF quote of $385 is +10%; $315 is −10%. No quote yet? Leave 0.", "mtr": "Months until the current contract ends, from the quote or the Broadcom Support Portal. If a migration runs past it, a 12-month bridge renewal is added.", "minc": "The smallest order Broadcom will sell, whatever your hardware. 72 cores is widely reported; some recent quotes show 96. Matters mostly for small estates.", "vsan": "vSAN uses disks inside the hosts (datastore type \"vsan\" in vCenter); an external array is a SAN or NAS. With vSAN, the capacity in your license is subtracted first.", "ops": "Yearly cost of staff time spent on hosts, storage, patching and upgrades, not application support. For example 1.5 people × $145,000 loaded salary.", "rf": "When today's servers are due for replacement, usually 5 years after purchase. Set it beyond the horizon if no refresh is due.", "term": "How long you commit to cloud capacity for a lower rate. 3-year terms are about 50 to 60% below pay as you go. No upfront payment assumed.", "ahb": "Yes if your Windows Server licenses have Software Assurance or are subscriptions; ask your licensing team. Removes the Windows charge on Azure native VMs only.", "rs": "How much smaller the estate gets when idle VMs are retired and oversized ones shrunk. Azure Migrate or AWS Transform assessments show it; 10 to 30% is typical.", "ovh": "Backup, monitoring, networking, VPN or ExpressRoute and Direct Connect, and data leaving the cloud. 8 to 15% is typical.", "opn": "Share of platform staff time no longer needed with native VMs (no hosts, storage or hypervisor). 20 to 40% is typical.", "vn": "VMs your team and partner can convert, test and cut over each month. Sets how long you pay for both estates, and whether you pass the renewal date."};
+const pop=document.getElementById("pop");let cur=null;
+function anchor(k){const el=document.getElementById(k);if(!el)return null;
+  if(k==="vms")return el;
+  const lab=document.querySelector('label[for="'+k+'"]');if(lab)return lab;
+  const fs=el.closest("fieldset");return fs?fs.querySelector("legend"):null}
+Object.keys(TIPS).forEach(k=>{const a=anchor(k);if(!a)return;
+  const b=document.createElement("button");b.type="button";b.className="qm";b.textContent="?";
+  b.setAttribute("aria-label","What is this?");b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","pop");b.dataset.k=k;
+  a.appendChild(b)});
+function close(){if(!cur)return;cur.setAttribute("aria-expanded","false");pop.hidden=true;cur=null}
+function open(b){close();cur=b;b.setAttribute("aria-expanded","true");
+  pop.innerHTML="<p></p><a href=\"guide.html#"+b.dataset.k+"\">More in the field guide</a>";pop.firstChild.textContent=TIPS[b.dataset.k];pop.hidden=false;
+  const r=b.getBoundingClientRect(),w=pop.offsetWidth;
+  let x=Math.min(Math.max(12,r.left+r.width/2-w/2),document.documentElement.clientWidth-w-12);
+  pop.style.left=(x+scrollX)+"px";pop.style.top=(r.bottom+scrollY+8)+"px"}
+document.addEventListener("click",e=>{const b=e.target.closest(".qm");
+  if(b){e.preventDefault();e.stopPropagation();cur===b?close():open(b);return}
+  if(!pop.contains(e.target))close()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur){const b=cur;close();b.focus()}});
+addEventListener("resize",close);
 })();
 </script>
 </body>

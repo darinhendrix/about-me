@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field guide: AI use-case discovery workshop | Darin Hendrix</title>
+<meta name="claude:search" content="A plain-language guide to every choice in the AI use-case discovery workshop: what each option means, how to choose, and how it changes the ranked shortlist. A printable field guide in sage and charcoal styling, with one card per field.">
+<meta name="description" content="A plain-language guide to every choice in the AI use-case discovery workshop: what each option means, how to choose, and how it changes the ranked shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--hair:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#5f7346,#b9cb9b);--sage:#a9b98f;--sage2:#8fa374;--char:light-dark(#595959,#262626);--tint:light-dark(#f4f4f4,#181818);--q:light-dark(#eef2e8,#1b2016);--warn:light-dark(#8a4b1f,#e0a77a);--warnbg:light-dark(#fbf1ea,#2a1d14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arimo,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:400;letter-spacing:.01em;line-height:1.15;margin:0}
+h3{font-weight:700;letter-spacing:0}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height:60px}
+nav .me{letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
+nav a.l,nav button.l{all:unset;cursor:pointer;color:var(--mut);font-size:15px;padding:10px 0}
+nav a.l:hover,nav button.l:hover{color:var(--ink)}
+nav a.l:focus-visible,nav button.l:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{border-top:6px solid var(--sage)}
+.kick{display:inline-block;background:var(--sage2);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,5vw,52px);letter-spacing:.03em;max-width:18em;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:44em;margin-top:16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--sage2);border-color:var(--sage2);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:18px;color:var(--mut)}
+.toc a{color:var(--acc);font-weight:700;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+section.s{margin-bottom:38px}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px 40px;align-items:start;border-top:2px solid var(--sage2);padding-top:16px;margin-bottom:18px}
+.sh .n{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:6px;letter-spacing:.04em}
+.sh h2{font-size:clamp(24px,3vw,32px);letter-spacing:.02em}
+.sh p{font-size:16px;margin:0;color:var(--mut)}
+.note{font-size:15px;background:var(--q);border-left:4px solid var(--sage2);padding:10px 14px;margin:0 0 18px}
+.note.w{background:var(--warnbg);border-color:var(--warn)}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
+.fld{border:1px solid var(--hair);border-top:4px solid var(--sage);padding:14px 16px 12px;break-inside:avoid}
+.fld:target{border-color:var(--sage2);box-shadow:0 0 0 3px var(--q)}
+.fld header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.fld h3{font-size:18px}
+.fld .def{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.fld dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px;line-height:1.45}
+.fld dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);padding-top:2px}
+.fld dd{margin:0}
+.fld dd code,.tbl code{font:13.5px/1.3 ui-monospace,Consolas,monospace;background:var(--tint);padding:1px 4px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 12px 6px 0;font-weight:700;vertical-align:bottom}
+.tbl td{border-bottom:1px solid var(--hair);padding:8px 12px 8px 0;vertical-align:top}
+.tbl td:first-child{font-weight:700}
+.tw{overflow-x:auto}
+ol.steps{padding-left:22px;font-size:16px;margin:0 0 12px}
+ol.steps li{margin-bottom:6px}
+.foot{font-size:14px;color:var(--mut);padding:20px max(5vw,16px);border-top:1px solid var(--hair)}
+@media(max-width:860px){.sh,.flds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){body{font-size:16px}.fld dl{grid-template-columns:minmax(0,1fr)}.fld dt{padding-top:6px}nav a.l:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:letter;margin:.45in}
+@media print{
+ :root{color-scheme:light}
+ body{font-size:11px;background:#fff;color:#111}
+ nav,.acts,.toc,.noprint{display:none!important}
+ .band{padding:0!important}
+ .hero{border-top:5px solid var(--sage);padding-top:8px!important;margin-bottom:12px}
+ .hero h1{font-size:24px}.hero .lede{font-size:12px;margin-top:6px}.kick{font-size:10px;padding:3px 8px;margin-bottom:8px}
+ section.s{margin-bottom:14px}
+ .sh{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important;padding-top:8px;margin-bottom:8px;break-after:avoid}
+ .sh h2{font-size:18px}.sh p{font-size:11px}
+ .flds{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 12px}
+ .fld{padding:7px 9px 6px;border-top-width:3px}.fld h3{font-size:12.5px}.fld header{margin-bottom:4px}.fld .def{font-size:10px}
+ .fld dl{grid-template-columns:6.3em minmax(0,1fr)!important;gap:2px 8px;font-size:10.5px;line-height:1.35}.fld dt{font-size:9px;padding-top:1px}
+ .note{font-size:11px;padding:6px 10px;margin-bottom:8px}
+ .tbl{font-size:10.5px}.tbl td,.tbl th{padding:4px 8px 4px 0}
+ ol.steps{font-size:11px}
+ .foot{font-size:9.5px;padding:8px 0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="me" href="../../">Darin Hendrix</a>
+  <a class="l" href="./">Open the workshop</a>
+  <button class="l" type="button" onclick="print()">Print this guide</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
+  <div class="kick">Field guide</div>
+  <h1>AI use-case discovery: how to answer each step</h1>
+  <p class="lede">What each choice in the workshop means, how to pick when more than one fits, and how it changes the shortlist. There are no wrong answers; the point is an honest starting line.</p>
+  <div class="acts"><a class="btn p" href="./">Open the workshop</a><button class="btn" type="button" onclick="print()">Print or save as PDF</button></div>
+  <div class="toc">On this page: <a href="#ctx">Step 1: Context</a><a href="#outs">Step 2: Outcomes</a><a href="#pains">Step 3: Friction</a><a href="#rd">Step 4: Readiness</a></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap">
+<section class="s" id="ctx"><div class="sh"><div><div class="n">STEP 1</div><h2>Context</h2></div><p>Who the organization is. Answer for the business unit in the room if it differs from the company as a whole.</p></div><div class="flds"><article class="fld" id="ind"><header><h3>Industry</h3></header><dl><dt>What it is</dt><dd>The sector the organization mainly serves.</dd><dt>Where to find it</dt><dd>Pick the closest fit. A bank's insurance arm would choose Insurance.</dd><dt>Effect</dt><dd>Raises or lowers the value of use cases that matter more in that sector, such as fraud detection in banking or predictive maintenance in manufacturing.</dd></dl></article><article class="fld" id="size"><header><h3>Number of employees</h3></header><dl><dt>What it is</dt><dd>Headcount of the organization or unit you're answering for.</dd><dt>Where to find it</dt><dd>HR or the company's public profile. Under 500, 500 to 2,000, 2,000 to 10,000, or over 10,000.</dd><dt>Effect</dt><dd>Use cases that scale with people or volume gain value in bigger organizations (up to about +10%) and lose a little in smaller ones (about −10%).</dd></dl></article><article class="fld" id="cloud"><header><h3>Primary cloud platform</h3></header><dl><dt>What it is</dt><dd>Where most new applications and data are built today.</dd><dt>Where to find it</dt><dd>The IT or architecture lead. Choose Multi-cloud only if no one platform leads.</dd><dt>Effect</dt><dd>Changes the example services suggested for each use case (Azure, AWS or Google Cloud). Mostly on-premises adds effort to use cases that need cloud AI services.</dd></dl></article><article class="fld" id="suite"><header><h3>Everyday productivity suite</h3></header><dl><dt>What it is</dt><dd>The email, documents and meetings tools people use all day.</dd><dt>Where to find it</dt><dd>Microsoft 365, Google Workspace, or Mixed or other.</dd><dt>Effect</dt><dd>Picks the assistant suggested for productivity use cases (Microsoft 365 Copilot or Gemini). Mixed or other adds effort to those use cases.</dd></dl></article></div></section><section class="s" id="outs"><div class="sh"><div><div class="n">STEP 2</div><h2>Business outcomes</h2></div><p>Pick up to three, most important first. Forcing a ranked top three separates a strategy from a wish list, and it drives most of the value score.</p></div><div class="tw"><table class="tbl"><thead><tr><th>Outcome</th><th>Choose it when leaders say</th></tr></thead><tbody>
+<tr><td>Grow revenue</td><td>"We need to win more deals, sell more to existing customers, or launch new offers."</td></tr>
+<tr><td>Reduce cost to serve</td><td>"We need to do the same work with less effort, rework or spend."</td></tr>
+<tr><td>Improve customer experience</td><td>"Customers wait too long, get passed around, or feel like a number."</td></tr>
+<tr><td>Empower employees</td><td>"Our people are buried in admin and can't find what they need."</td></tr>
+<tr><td>Reduce risk and stay compliant</td><td>"We find problems too late, or audits and regulators take too much effort."</td></tr>
+<tr><td>Move faster</td><td>"Decisions, delivery and change take too long."</td></tr>
+</tbody></table></div>
+<div class="note"><b>How it counts.</b> The first choice weighs 3, the second 2, the third 1. Outcome fit is 45% of each use case's value score. If leaders can't agree on the order, take the one tied to this year's budget or a named executive goal as number one.</div></section><section class="s" id="pains"><div class="sh"><div><div class="n">STEP 3</div><h2>Friction points</h2></div><p>Where work gets stuck today. Tap once for some pain, twice for major pain, a third time to clear. Three to six is typical.</p></div><div class="tw"><table class="tbl"><thead><tr><th>Friction point</th><th>A sign it's real</th></tr></thead><tbody>
+<tr><td>Customers wait or get passed around</td><td>Long hold times, repeat contacts, transfers between teams</td></tr>
+<tr><td>Staff hunt for information</td><td>The same questions asked over and over; answers live in people's heads</td></tr>
+<tr><td>Forms and documents handled by hand</td><td>Data re-keyed from PDFs, emails or scans; backlogs at month end</td></tr>
+<tr><td>Sellers buried in admin</td><td>CRM updated late or not at all; little time with customers</td></tr>
+<tr><td>Proposals and reports take too long</td><td>RFP answers rewritten from scratch; experts pulled in every time</td></tr>
+<tr><td>Forecasts are unreliable</td><td>Stockouts or overstock, surprise churn, cash surprises</td></tr>
+<tr><td>Slow, manual month-end close</td><td>Close takes more than a week; reconciliations in spreadsheets</td></tr>
+<tr><td>Service desk tickets pile up</td><td>Password resets and how-to questions fill the queue</td></tr>
+<tr><td>HR questions swamp a small team</td><td>Benefits and policy questions repeat; onboarding is inconsistent</td></tr>
+<tr><td>Contract and regulatory review bottleneck</td><td>Legal is the slowest step in a deal; regulatory changes tracked by hand</td></tr>
+<tr><td>Fraud or errors caught late</td><td>Losses found in audits or by customers</td></tr>
+<tr><td>Costly downtime and field visits</td><td>Unplanned outages; repeat truck rolls</td></tr>
+<tr><td>Content can't keep pace</td><td>Campaigns delayed by copy; little localization</td></tr>
+<tr><td>Slow software delivery, hard legacy code</td><td>Few people understand old systems; long release cycles</td></tr>
+<tr><td>Meetings and email eat the day</td><td>Calendars full; follow-ups missed</td></tr>
+</tbody></table></div>
+<div class="note"><b>How it counts.</b> Match to the friction you named, scaled by severity (major counts double), is 40% of each use case's value score. Marking everything as major pain flattens the ranking, so save it for the two or three that leaders raise unprompted.</div></section><section class="s" id="rd"><div class="sh"><div><div class="n">STEP 4</div><h2>Readiness</h2></div><p>Six areas, each on a four-level scale. Pick the level that's true for most of the organization today, not the plan. Readiness doesn't change how valuable a use case is; it changes how hard it is.</p></div><div class="flds"><article class="fld" id="rd-data"><header><h3>Data foundation</h3></header><dl><dt>What it is</dt><dd>Where the data teams rely on lives: spreadsheets and silos; core systems that are hard to reach; a central warehouse or lake for some areas; or a governed, cataloged data platform.</dd><dt>Where to find it</dt><dd>The data or analytics lead. Ask: "If we needed three years of claims and customer data joined together, how long would it take?"</dd><dt>Effect</dt><dd>Low levels add effort to forecasting, fraud, churn and ask-your-data use cases.</dd></dl></article><article class="fld" id="rd-content"><header><h3>Documents and knowledge</h3></header><dl><dt>What it is</dt><dd>How organized shared content is and who can see it: sprawling drives with unknown permissions, through to labeled, permissioned and maintained content.</dd><dt>Where to find it</dt><dd>The Microsoft 365 or Google Workspace admin, or whoever owns the intranet and file shares.</dd><dt>Effect</dt><dd>Low levels add effort to assistants and knowledge, HR and proposal use cases, which answer from documents.</dd></dl></article><article class="fld" id="rd-platform"><header><h3>Cloud platform</h3></header><dl><dt>What it is</dt><dd>How established the cloud foundation is: mostly on-premises, early adoption, an established landing zone, or cloud-first with data and AI services in use.</dd><dt>Where to find it</dt><dd>The cloud or infrastructure lead. A landing zone means agreed networking, identity, security and cost controls for new workloads.</dd><dt>Effect</dt><dd>Low levels add effort to almost every use case built on cloud AI services.</dd></dl></article><article class="fld" id="rd-gov"><header><h3>AI governance and security</h3></header><dl><dt>What it is</dt><dd>What guardrails exist for AI: none, informal guidance, an approved policy with partial controls, or a responsible AI framework with review.</dd><dt>Where to find it</dt><dd>The CISO, risk or compliance lead.</dd><dt>Effect</dt><dd>Adds effort to every use case, and more to higher-risk ones such as customer-facing agents and fraud scoring.</dd></dl></article><article class="fld" id="rd-skills"><header><h3>Skills and capacity</h3></header><dl><dt>What it is</dt><dd>Who can build and run AI solutions: nobody in-house, a few enthusiasts, a small data or automation team, or established data science and engineering.</dd><dt>Where to find it</dt><dd>IT and analytics leaders. Count people who could own a solution in production, not just try one.</dd><dt>Effect</dt><dd>Low levels add effort to custom builds such as predictive models and agents.</dd></dl></article><article class="fld" id="rd-sponsor"><header><h3>Sponsorship and funding</h3></header><dl><dt>What it is</dt><dd>Who owns AI and whether it's funded: exploring with no owner, a sponsor without budget, budget this fiscal year, or a funded multi-year program.</dd><dt>Where to find it</dt><dd>The executive sponsor, or finance.</dd><dt>Effect</dt><dd>Doesn't change individual use-case scores. A low level counts toward the overall readiness level and puts "Name an owner and a measure" in the foundations to fix first.</dd></dl></article></div><h3 style="margin:26px 0 8px;font-size:19px">Reading the results</h3>
+<ol class="steps">
+<li><b>Value (0 to 100):</b> 45% outcome fit, 40% friction match, 15% typical impact, then adjusted for industry and size.</li>
+<li><b>Effort (0 to 100):</b> the use case's built-in complexity plus readiness gaps in the areas it depends on, plus governance work for higher-risk use cases.</li>
+<li><b>Rank:</b> 65% value and 35% ease. The matrix splits at 50: quick wins (high value, low effort), strategic bets (high value, high effort), easy add-ons, and revisit later.</li>
+</ol></section>
+</div></main>
+<div class="foot"><div class="wrap">Field guide for a portfolio demo. Scores are directional and meant to start a conversation, not replace one. Product names are examples and belong to their owners.</div></div>
+</body>
+</html>
