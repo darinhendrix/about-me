@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Use-Case Discovery | Darin Hendrix</title>
+<meta name="description" content="A guided executive discovery session that turns business outcomes, friction points and readiness into a ranked list of AI use cases with value and effort scores. A portfolio demo by Darin Hendrix.">
+<meta name="claude:search" content="An interactive AI use-case discovery workshop demo: a five-step guided executive discovery flow (context, business outcomes, friction points, readiness) producing a ranked list of AI use cases with value and effort scores, a value versus effort matrix, readiness profile and a now-next-later roadmap. Sage and charcoal styling matching a personal portfolio site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--hair:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#5f7346,#b9cb9b);--sage:#a9b98f;--sage2:#8fa374;--dot:light-dark(#5f7346,#a9b98f);--dotink:light-dark(#ffffff,#0e0e0e);--char:light-dark(#595959,#262626);--tint:light-dark(#f4f4f4,#181818);--q:light-dark(#eef2e8,#1b2016)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arimo,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:400;letter-spacing:.01em;line-height:1.15;margin:0}
+h3{font-weight:700;letter-spacing:0}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height:60px}
+nav .me{letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
+nav a.l{text-decoration:none;color:var(--mut);font-size:15px;padding:10px 0}
+nav a.l:hover{color:var(--ink)}
+.hero{border-top:6px solid var(--sage)}
+.kick{display:inline-block;background:var(--sage2);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);letter-spacing:.03em;max-width:16em;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:40em;margin-top:16px;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;color:var(--mut);font-size:15px}
+.meta b{color:var(--ink)}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--sage2);margin-bottom:28px;counter-reset:s}
+.steps button{all:unset;cursor:pointer;padding:12px 10px 10px 0;border-bottom:4px solid var(--hair);font-size:14px;color:var(--mut);display:block}
+.steps button[disabled]{cursor:default}
+.steps button b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.steps button.on{color:var(--ink);border-color:var(--sage2)}
+.steps button.done{color:var(--ink);border-color:var(--sage)}
+.steps button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{display:none}
+.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 40px;align-items:start;margin-bottom:24px}
+.ph h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:.02em}
+.ph .n{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px;letter-spacing:.04em}
+.fac{border-left:4px solid var(--sage);background:var(--tint);padding:14px 18px}
+.fac .t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.fac q{display:block;font-size:18px;font-style:italic;quotes:none}
+.fac p{font-size:15px;color:var(--mut);margin:8px 0 0}
+fieldset{border:0;padding:0;margin:0 0 26px}
+legend{font-weight:700;font-size:17px;margin-bottom:4px;padding:0}
+.hint{color:var(--mut);font-size:15px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--hair);font-size:16px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{border-color:var(--sage2);background:var(--sage2);color:#fff;font-weight:700}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.chip:hover span{border-color:var(--sage2)}
+input[type=text]{font:inherit;width:100%;max-width:28em;min-height:46px;padding:8px 12px;border:1.5px solid var(--hair);background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--sage2)}
+/* outcomes */
+.outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.out{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--hair);padding:16px 16px 14px;position:relative;display:block;background:var(--bg)}
+.out:hover{border-color:var(--sage2)}
+.out:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.out h3{font-size:18px;margin-bottom:6px;padding-right:40px}
+.out p{font-size:15px;color:var(--mut);margin:0}
+.out .rk{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;border:1.5px solid var(--hair);color:transparent}
+.out.sel{border-color:var(--sage2);box-shadow:inset 0 0 0 1px var(--sage2)}
+.out.sel .rk{background:var(--sage2);border-color:var(--sage2);color:#fff}
+/* pains */
+.pains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pain{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;align-content:center;border:1.5px solid var(--hair);padding:12px 14px;background:var(--bg)}
+.pain:hover{border-color:var(--sage2)}
+.pain:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pain .f{grid-column:1;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.pain .s{grid-column:1;font-size:16px}
+.pain .lv{grid-column:2;grid-row:1/3;font-size:13px;font-weight:700;padding:5px 10px;border:1.5px solid var(--hair);color:var(--mut);white-space:nowrap}
+.pain[data-v="1"]{border-color:var(--sage)}
+.pain[data-v="1"] .lv{border-color:var(--sage);background:var(--q);color:var(--ink)}
+.pain[data-v="2"]{border-color:var(--sage2);box-shadow:inset 0 0 0 1px var(--sage2)}
+.pain[data-v="2"] .lv{background:var(--sage2);border-color:var(--sage2);color:#fff}
+/* readiness */
+.rd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.rd fieldset{margin:0}
+.rd .opts{flex-direction:column;gap:6px}
+.rd .chip span{width:100%;font-size:15px;min-height:42px;padding:8px 12px 8px 12px}
+.rd .chip span i{font-style:normal;font-weight:700;width:22px;flex:none;color:var(--mut)}
+.rd .chip input:checked+span i{color:#fff}
+.nav2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid var(--hair)}
+.nav2 .sp{margin-right:auto;color:var(--mut);font-size:15px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--sage2);border-color:var(--sage2);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-width:1.5px}
+.samples{margin-top:28px;border-top:2px solid var(--sage2);padding-top:18px}
+.samples h3{font-size:17px;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.sgrid button{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--hair);padding:14px 16px;display:block}
+.sgrid button:hover{border-color:var(--sage2);background:var(--q)}
+.sgrid button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sgrid b{display:block;font-size:16px}
+.sgrid span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.welcome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px}
+.agenda{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.agenda li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.agenda li b{color:var(--acc)}
+.agenda li span{color:var(--mut)}
+/* results */
+.sum{background:var(--tint);border-top:6px solid var(--sage);padding:22px 24px;margin-bottom:28px}
+.sum .t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.sum p{font-size:18px;margin:0;max-width:52em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--sage2);margin-bottom:34px}
+.fg{padding:14px 14px 6px 0;border-right:1px solid var(--hair)}
+.fg+.fg{padding-left:14px}
+.fg:last-child{border-right:0}
+.fg b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:700}
+.fg span{display:block;color:var(--mut);font-size:14px;margin-top:6px}
+.sec{border-top:2px solid var(--sage2);padding-top:16px;margin-top:38px}
+.sec>h2{font-size:clamp(24px,2.8vw,30px);margin-bottom:6px}
+.sec>.hint{margin-bottom:18px}
+.mx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{font-family:Arimo,Arial,sans-serif}
+.dotg{cursor:pointer}
+.dotg:focus{outline:none}
+.dotg:focus-visible circle.d,.dotg:hover circle.d{stroke:var(--ink);stroke-width:2.5}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:8px 10px;max-width:240px;opacity:0;transition:opacity .12s;z-index:3}
+.tip b{display:block}
+.qk{list-style:none;margin:0;padding:0}
+.qk li{padding:10px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.qk li b{display:block;font-size:16px}
+.qk li span{color:var(--mut)}
+.list{border-top:1px solid var(--hair)}
+.uc{border-bottom:1px solid var(--hair)}
+.uc>button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) 120px 120px 28px;gap:6px 16px;align-items:center;width:100%;padding:14px 0}
+.uc>button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.uc>button:hover h3{text-decoration:underline;text-decoration-color:var(--sage2);text-underline-offset:4px}
+.rnk{width:34px;height:34px;border-radius:50%;background:var(--dot);color:var(--dotink);display:grid;place-items:center;font-weight:700;font-size:15px}
+.uc h3{font-size:18px}
+.uc .tg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mut);margin-top:3px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border:1.5px solid var(--sage2);color:var(--ink)}
+.tag.qw{background:var(--sage2);color:#fff}
+.meter{font-size:13px;color:var(--mut)}
+.meter b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.meter i{display:block;height:6px;background:var(--hair);margin-top:4px;position:relative;border-radius:0 3px 3px 0}
+.meter i s{position:absolute;inset:0 auto 0 0;background:var(--sage2);border-radius:0 3px 3px 0}
+.meter.e i s{background:var(--char)}
+.chev{width:12px;height:12px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);justify-self:center;transition:transform .2s}
+.uc.open .chev{transform:rotate(-135deg)}
+.det{display:none;padding:0 0 20px 60px}
+.uc.open .det{display:block}
+.det p.d{font-size:16px;max-width:46em}
+.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;margin-top:10px}
+.dg h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.dg ul{margin:0;padding-left:18px;font-size:15px}
+.dg li{margin-bottom:4px}
+.dg p{font-size:15px;margin:0}
+.why{margin-top:14px;font-size:15px;background:var(--tint);padding:10px 14px;border-left:4px solid var(--sage)}
+.more{margin-top:14px}
+.rdg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.6em;gap:12px;align-items:center;padding:7px 0;font-size:15px;border-bottom:1px solid var(--hair)}
+.bars .tr{height:10px;background:var(--hair);position:relative;border-radius:0 4px 4px 0}
+.bars .tr s{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;background:var(--sage2)}
+.bars .tr s.lo{background:var(--char)}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.fnd{list-style:none;margin:0;padding:0}
+.fnd li{padding:10px 0 10px 16px;border-bottom:1px solid var(--hair);font-size:15px;position:relative}
+.fnd li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:7px;background:var(--sage2)}
+.fnd li b{display:block;font-size:16px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair)}
+.road>div{padding:16px 18px 8px 0}
+.road>div+div{padding-left:18px;border-left:1px solid var(--hair)}
+.road .h{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.road h3{font-size:20px;margin:2px 0 10px}
+.road ul{margin:0;padding-left:18px;font-size:15px}
+.road li{margin-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+/* about */
+.about{background:var(--char);color:#fff}
+.about h2{font-size:clamp(26px,3vw,34px);margin-bottom:20px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px}
+.ag div{border-top:1px solid var(--sage);padding-top:12px}
+.ag h3{font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:#e3ead8}
+.ag p,.ag li{font-size:16px;color:#f0f0f0}
+.ag ul{margin:0;padding-left:18px}
+.ag li{margin-bottom:4px}
+.about a{color:#fff}
+.about .btn{border-color:#fff;color:#fff}
+.about .btn:hover{background:var(--sage2);border-color:var(--sage2)}
+.foot{font-size:14px;color:var(--mut);padding:20px max(5vw,16px);border-top:1px solid var(--hair)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:860px){.ph,.welcome,.mx,.rdg{grid-template-columns:minmax(0,1fr)}.outs{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}.dg{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:minmax(0,1fr)}.road>div+div{padding-left:0;border-left:0;border-top:1px solid var(--hair)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fg:nth-child(2){border-right:0}.fg:nth-child(3){padding-left:0}.fg:nth-child(n+3){border-top:1px solid var(--hair)}}
+@media(max-width:640px){body{font-size:16px}.steps button{font-size:0;padding-right:4px}.steps button b{font-size:12px;letter-spacing:.04em}.outs,.pains,.rd,.ag{grid-template-columns:minmax(0,1fr)}.uc>button{grid-template-columns:40px minmax(0,1fr) 22px;gap:6px 12px}.uc .meter{grid-column:2}.uc .chev{grid-column:3;grid-row:1}.det{padding-left:0}.bars li{grid-template-columns:8em minmax(0,1fr) 2.4em}nav .wrap{gap:4px 16px}nav .me{font-size:16px}nav a.l{font-size:14px}nav a.l:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.panel.on{animation:none}}
+@media print{nav,.steps,.nav2,.acts,.about,.foot,.samples,.hero .meta{display:none!important}.panel{display:none!important}#p5{display:block!important}.uc .det{display:block!important;padding-left:0}.chev{display:none}body{font-size:12px}.band{padding:12px 0}.hero h1{font-size:28px}.sec{break-inside:avoid-page}.uc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="me" href="../../">Darin Hendrix</a>
+  <a class="l" href="#tool">Discovery</a>
+  <a class="l" href="#about">About this demo</a>
+  <a class="l" href="../../#contact">Contact</a>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div class="kick">Portfolio demo</div>
+  <h1>AI use-case discovery workshop</h1>
+  <p class="lede">A short, guided executive discovery session. Start from business outcomes, name the friction, check readiness, and leave with a ranked shortlist of AI use cases scored for value and effort, plus a first-90-days plan.</p>
+  <div class="meta"><span><b>About 10 minutes</b> to complete</span><span><b>4 question sets</b>, one result</span><span>Runs in your browser; <b>nothing is sent anywhere</b></span></div>
+</div></header>
+
+<main class="band" id="tool" style="padding-top:8px"><div class="wrap">
+  <div class="steps" role="tablist" aria-label="Workshop steps" id="steps"></div>
+
+  <!-- 0 welcome -->
+  <section class="panel" id="p0" aria-labelledby="h0">
+    <div class="welcome">
+      <div>
+        <div class="ph" style="grid-template-columns:1fr;margin-bottom:16px"><div><div class="n">BEFORE WE START</div><h2 id="h0">Outcomes first, technology second</h2></div></div>
+        <p>Most AI conversations start with a tool. Good discovery starts with what the business is trying to change, where work hurts today, and what the organization can realistically take on. This session follows that order, the same way I run discovery workshops with executive sponsors.</p>
+        <p>Answer for one organization or business unit. There are no wrong answers, and you can go back and change anything. Results update as soon as you finish.</p>
+        <fieldset style="margin-top:18px">
+          <legend><label for="org">Organization or business unit (optional)</label></legend>
+          <p class="hint">Used only to label your results. Stays in this browser tab.</p>
+          <input type="text" id="org" maxlength="60" placeholder="For example: Claims operations" autocomplete="off">
+        </fieldset>
+        <div class="nav2" style="border-top:0;padding-top:0;margin-top:6px"><button class="btn p" data-go="1">Start the session</button></div>
+      </div>
+      <div>
+        <ol class="agenda" aria-label="Agenda">
+          <li><b>1</b><div>Context<br><span>Industry, size and current platforms</span></div></li>
+          <li><b>2</b><div>Business outcomes<br><span>The three results that matter most this year</span></div></li>
+          <li><b>3</b><div>Friction points<br><span>Where work is slow, costly or risky today</span></div></li>
+          <li><b>4</b><div>Readiness<br><span>Data, content, platform, governance, skills, sponsorship</span></div></li>
+          <li><b>5</b><div>Results<br><span>Ranked use cases, value and effort matrix, roadmap</span></div></li>
+        </ol>
+        <div class="samples">
+          <h3>Short on time? Load a sample</h3>
+          <p class="hint" style="margin:0">Fictional organizations, built to show how different answers change the results.</p>
+          <div class="sgrid" id="samples" style="grid-template-columns:minmax(0,1fr)"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 context -->
+  <section class="panel" id="p1" aria-labelledby="h1">
+    <div class="ph">
+      <div><div class="n">STEP 1 OF 4</div><h2 id="h1">Context</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>Tell me about the organization in front of us today. Who do you serve, how big is the team, and what do people work in all day?</q><p>Industry shapes which use cases carry the most value and which carry regulatory weight. Platforms shape which tools are the shortest path.</p></div>
+    </div>
+    <fieldset><legend>Industry</legend><div class="opts" id="ind"></div></fieldset>
+    <fieldset><legend>Number of employees</legend><div class="opts" id="size"></div></fieldset>
+    <fieldset><legend>Primary cloud platform</legend><p class="hint">Used to suggest example services. The use cases themselves are platform-neutral.</p><div class="opts" id="cloud"></div></fieldset>
+    <fieldset><legend>Everyday productivity suite</legend><div class="opts" id="suite"></div></fieldset>
+    <div class="nav2"><span class="sp" id="s1msg"></span><button class="btn" data-go="0">Back</button><button class="btn p" data-go="2" id="n1">Next: outcomes</button></div>
+  </section>
+
+  <!-- 2 outcomes -->
+  <section class="panel" id="p2" aria-labelledby="h2">
+    <div class="ph">
+      <div><div class="n">STEP 2 OF 4</div><h2 id="h2">Business outcomes</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>If we met again in twelve months and this had worked, what would be different? Pick three, in order.</q><p>Forcing a ranked top three is the point: it is what separates a strategy from a wish list, and it drives most of the value score.</p></div>
+    </div>
+    <p class="hint" id="omsg">Choose up to three, most important first. Click again to remove.</p>
+    <div class="outs" id="outs"></div>
+    <div class="nav2"><span class="sp" id="s2msg"></span><button class="btn" data-go="1">Back</button><button class="btn p" data-go="3" id="n2">Next: friction points</button></div>
+  </section>
+
+  <!-- 3 pains -->
+  <section class="panel" id="p3" aria-labelledby="h3">
+    <div class="ph">
+      <div><div class="n">STEP 3 OF 4</div><h2 id="h3">Friction points</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>Where does work get stuck? Think about the complaint you hear most from customers, from your teams, and from finance.</q><p>Tap once for "some pain", twice for "major pain", a third time to clear. Pick as many as are true; three to six is typical.</p></div>
+    </div>
+    <div class="pains" id="pains"></div>
+    <div class="nav2"><span class="sp" id="s3msg"></span><button class="btn" data-go="2">Back</button><button class="btn p" data-go="4" id="n3">Next: readiness</button></div>
+  </section>
+
+  <!-- 4 readiness -->
+  <section class="panel" id="p4" aria-labelledby="h4">
+    <div class="ph">
+      <div><div class="n">STEP 4 OF 4</div><h2 id="h4">Readiness</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>Let's be honest about the starting line. Where is your data, who can see what, and who will own this?</q><p>Readiness does not change how valuable a use case is. It changes how hard it is, and what has to happen first.</p></div>
+    </div>
+    <div class="rd" id="rd"></div>
+    <div class="nav2"><span class="sp" id="s4msg"></span><button class="btn" data-go="3">Back</button><button class="btn p" data-go="5" id="n4">See my results</button></div>
+  </section>
+
+  <!-- 5 results -->
+  <section class="panel" id="p5" aria-labelledby="h5">
+    <div class="ph" style="grid-template-columns:1fr;margin-bottom:16px"><div><div class="n" id="rlabel">RESULTS</div><h2 id="h5">Your AI use-case shortlist</h2></div></div>
+    <div id="results"></div>
+  </section>
+</div></main>
+
+<section class="band about" id="about"><div class="wrap">
+  <h2>About this demo</h2>
+  <div class="ag">
+    <div><h3>The problem</h3><p>Executives are asked "what is our AI strategy?" and often answer with a tool. Early discovery tends to produce long idea lists with no ranking, no link to business outcomes, and no honest view of what the organization is ready to take on. That is how pilots stall.</p></div>
+    <div><h3>What I built</h3><p>A self-guided version of the outcome-first discovery workshop I run as a pre-sales architect, in the spirit of Microsoft's Customer Business Outcomes approach. It scores a library of 24 common enterprise AI use cases against your ranked outcomes, friction points, industry and readiness, then explains every score, flags foundations to fix first, and drafts a now, next, later roadmap.</p></div>
+    <div><h3>How the scoring works</h3><ul>
+      <li><b>Value (0 to 100):</b> 45% fit with your ranked outcomes (weighted 3, 2, 1), 40% match to the friction you named and how severe it is, 15% typical impact, then adjusted for industry and organization size.</li>
+      <li><b>Effort (0 to 100):</b> the use case's inherent complexity, plus a penalty for readiness gaps in the areas it depends on, plus extra governance work for higher-risk use cases when controls are immature.</li>
+      <li><b>Rank:</b> 65% value, 35% ease. Quadrant lines sit at 50.</li>
+    </ul></div>
+    <div><h3>Built with AI tools</h3><p>I designed the workshop flow, use-case library and scoring model, and built the page with Claude as a coding partner. It is a single static page: no back end, no API keys, no tracking, and nothing you enter leaves your browser. The use-case library is generic and contains no client data or employer material.</p></div>
+    <div style="grid-column:1/-1"><h3>What production would need</h3><ul>
+      <li>Calibration of weights against outcomes from delivered projects, reviewed with delivery and industry leads.</li>
+      <li>An LLM layer behind a secure server-side API, grounded on the client's own documents and the use-case library, to tailor descriptions, KPIs and business cases from free-text interview notes.</li>
+      <li>Sign-in, saved and shareable sessions, multi-stakeholder voting, and export to CRM, slides and a statement of work.</li>
+      <li>Responsible AI and privacy review, accessibility testing, and an update process so the library tracks the market.</li>
+    </ul></div>
+  </div>
+  <div class="acts" style="margin-top:28px"><a class="btn" href="../../">Back to Darin's site</a><a class="btn" href="https://www.linkedin.com/in/darin-hendrix-itpro/">Connect on LinkedIn</a></div>
+</div></section>
+<div class="foot"><div class="wrap">Demo for illustration only. Scores are directional and meant to start a conversation, not replace one. Product names are examples and belong to their owners.</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- reference data ---------- */
+const IND=[["fs","Banking & financial services"],["ins","Insurance"],["hc","Healthcare"],["mfg","Manufacturing"],["retail","Retail & consumer"],["pub","Public sector"],["prof","Professional services"],["log","Transportation & logistics"],["util","Energy & utilities"]];
+const SIZE=[["s","Under 500"],["m","500 to 2,000"],["l","2,000 to 10,000"],["xl","Over 10,000"]];
+const CLOUD=[["azure","Microsoft Azure"],["aws","AWS"],["gcp","Google Cloud"],["multi","Multi-cloud"],["onprem","Mostly on-premises"]];
+const SUITE=[["m365","Microsoft 365"],["gws","Google Workspace"],["other","Mixed or other"]];
+const OUT=[
+ ["rev","Grow revenue","Win more deals, raise wallet share, launch new offers.","revenue growth"],
+ ["cost","Reduce cost to serve","Do the same work with less effort, rework and spend.","a lower cost to serve"],
+ ["cx","Improve customer experience","Faster answers, fewer handoffs, more personal service.","a better customer experience"],
+ ["emp","Empower employees","Give time back and make expertise easy to find.","employee productivity"],
+ ["risk","Reduce risk and stay compliant","Catch problems earlier and prove control to regulators.","lower risk and stronger compliance"],
+ ["speed","Move faster","Shorten cycle times for decisions, delivery and change.","speed"]];
+const PAIN=[
+ ["contact","Customer service","Customers wait too long for answers or get passed around"],
+ ["kb","Knowledge","Staff hunt for information across too many systems"],
+ ["docs","Operations","High volumes of forms and documents are keyed or reviewed by hand"],
+ ["sales","Sales","Sellers spend more time on admin than with customers"],
+ ["proposal","Sales & marketing","Proposals, RFPs and reports take too long to write"],
+ ["forecast","Planning","Demand, churn or cash forecasts are unreliable"],
+ ["finance","Finance","Month-end close and reconciliations are slow and manual"],
+ ["it","IT","Service desk tickets and incidents keep piling up"],
+ ["hr","People","Onboarding and HR questions swamp a small team"],
+ ["compliance","Legal & risk","Contract, policy and regulatory review is a bottleneck"],
+ ["fraud","Risk","Fraud, errors or anomalies are caught too late"],
+ ["field","Operations","Equipment downtime and field service visits are costly"],
+ ["marketing","Marketing","Content can't keep pace with channels and audiences"],
+ ["dev","Engineering","Software delivery is slow and legacy code is hard to change"],
+ ["meet","Everyone","Meetings, email and follow-ups eat the workday"]];
+const RD=[
+ ["data","Data foundation","Where does the data your teams rely on live?",["Spreadsheets and silos","Core systems, hard to reach","Central warehouse or lake for some areas","Governed, cataloged data platform"]],
+ ["content","Documents and knowledge","How organized is shared content, and who can see it?",["Sprawling drives, permissions unknown","Mostly organized, some oversharing","Organized sites, permissions reviewed","Labeled, permissioned and maintained"]],
+ ["platform","Cloud platform","How established is your cloud foundation?",["Mostly on-premises","Early cloud adoption","Established landing zone","Cloud-first with data and AI services"]],
+ ["gov","AI governance and security","What guardrails exist for AI today?",["None yet","Informal guidance","Approved policy, partial controls","Responsible AI framework and review"]],
+ ["skills","Skills and capacity","Who can build and run AI solutions?",["Nobody in-house","A few enthusiasts","Small data or automation team","Established data science and engineering"]],
+ ["sponsor","Sponsorship and funding","Who owns this, and is it funded?",["Exploring, no owner","Sponsor named, no budget","Budget this fiscal year","Funded, multi-year program"]]];
+
+/* tech examples by pattern and cloud */
+const TECH={
+ assistant:{m365:"Microsoft 365 Copilot, extended with Copilot Studio",gws:"Gemini for Google Workspace",other:"An enterprise AI assistant on your chosen platform"},
+ rag:{azure:"Azure AI Search with Azure OpenAI, or a Copilot Studio agent",aws:"Amazon Bedrock Knowledge Bases or Amazon Q Business",gcp:"Vertex AI Search with Gemini",x:"A retrieval-augmented (grounded) assistant over approved content"},
+ agent:{azure:"Copilot Studio or Azure AI Foundry agents with Power Automate",aws:"Amazon Bedrock Agents with Step Functions",gcp:"Vertex AI Agent Builder with Workflows",x:"An AI agent with workflow automation and human approval steps"},
+ docai:{azure:"Azure AI Document Intelligence with Azure OpenAI",aws:"Amazon Textract with Amazon Bedrock",gcp:"Google Document AI with Gemini",x:"Intelligent document processing with human review"},
+ predictive:{azure:"Azure Machine Learning on Microsoft Fabric",aws:"Amazon SageMaker AI",gcp:"Vertex AI with BigQuery",x:"Machine learning models on a governed data platform"},
+ genai:{azure:"Azure OpenAI in Azure AI Foundry",aws:"Amazon Bedrock",gcp:"Gemini on Vertex AI",x:"A governed generative AI service with brand and policy guardrails"},
+ analytics:{azure:"Microsoft Fabric with Copilot in Power BI",aws:"Amazon Q in QuickSight",gcp:"Looker and BigQuery with Gemini",x:"Natural-language analytics over a semantic model"},
+ vision:{azure:"Azure AI Vision with Azure IoT Operations",aws:"Amazon Rekognition Custom Labels or SageMaker AI",gcp:"Vertex AI Vision",x:"Computer vision at the line, with edge inference"},
+ code:{azure:"GitHub Copilot with Azure DevOps or GitHub",aws:"Amazon Q Developer",gcp:"Gemini Code Assist",x:"An AI coding assistant integrated with your pipelines"}};
+const PATNAME={assistant:"Productivity assistant",rag:"Grounded knowledge assistant",agent:"Agent plus automation",docai:"Document intelligence",predictive:"Predictive model",genai:"Generative content",analytics:"Conversational analytics",vision:"Computer vision",code:"AI-assisted engineering"};
+
+/* use-case library: o=outcome strength 1-3, p=pain relevance 1-3, im=typical impact 1-5, cx=inherent complexity 1-5, n=readiness dependencies (weight 1-3), r=risk, ind=industry multipliers, sc=what it scales with */
+const UC=[
+{id:"agentassist",name:"Contact center agent assist",fn:"Customer service",pt:"rag",d:"Listens alongside service agents, surfaces the right answer and policy in real time, drafts responses, and writes the call summary and disposition automatically.",o:{cx:3,cost:3,emp:1},p:{contact:3,kb:2},im:4,cx:3,n:{content:3,platform:2,gov:2,data:1},r:"med",ind:{ins:1.1,fs:1.1,hc:1.1,util:1.1,retail:1.05},sc:"cust",k:["Average handle time","First-contact resolution","After-call work minutes","Customer satisfaction (CSAT)"],f:"Pilot with one queue and the 50 most common call reasons; measure handle time against a control group."},
+{id:"selfservice",name:"Customer self-service virtual agent",fn:"Customer service",pt:"agent",d:"A conversational agent on web, app and phone that answers questions and completes simple transactions such as status checks and updates, then hands off to a person with full context.",o:{cx:3,cost:3,rev:1},p:{contact:3,kb:1},im:4,cx:4,n:{content:3,data:2,platform:2,gov:3,skills:2},r:"high",ind:{retail:1.15,util:1.15,ins:1.1,fs:1.1,pub:1.1,log:1.1},sc:"cust",k:["Containment rate","Cost per contact","Escalation quality","Customer effort score"],f:"Start with three high-volume, low-risk intents and a clear human handoff."},
+{id:"knowledge",name:"Enterprise knowledge assistant",fn:"Knowledge",pt:"rag",d:"A secure, grounded assistant that answers questions from approved policies, procedures and product documentation, with citations, and respects existing permissions.",o:{emp:3,cost:2,speed:1,risk:1},p:{kb:3,hr:1,it:1,contact:1},im:3,cx:2,n:{content:3,gov:2,platform:1},r:"low",ind:{},sc:"people",k:["Time to find information","Repeat questions to experts","Assistant answer accuracy","Adoption and weekly active users"],f:"Index one well-maintained content set for one team; review answer accuracy weekly with its owners."},
+{id:"copilot",name:"Meeting, email and document productivity",fn:"Everyone",pt:"assistant",d:"An AI assistant inside everyday tools that summarizes meetings and threads, drafts documents and replies, and tracks follow-ups, so time goes back to the work that matters.",o:{emp:3,speed:2,cost:1},p:{meet:3,sales:1,proposal:1,kb:1},im:3,cx:1,n:{content:3,gov:2},r:"low",ind:{prof:1.15,fs:1.05},sc:"people",k:["Hours saved per user per week","Adoption by role","Meeting follow-up completion","User satisfaction"],f:"Run a 60-day pilot with 50 to 100 users across roles, with a content oversharing check first."},
+{id:"docai",name:"Document intake and extraction",fn:"Operations",pt:"docai",d:"Reads incoming forms, claims, invoices and correspondence; extracts and validates the data; routes exceptions to people; and posts clean data to core systems.",o:{cost:3,speed:2,cx:1,risk:1},p:{docs:3,finance:1,compliance:1},im:4,cx:3,n:{data:2,platform:2,skills:2,gov:1},r:"med",ind:{ins:1.25,hc:1.2,fs:1.15,log:1.15,pub:1.15},sc:"cust",k:["Straight-through processing rate","Cost per document","Cycle time","Extraction accuracy"],f:"Pick one document type with high volume and a clear target system; baseline manual effort first."},
+{id:"seller",name:"Seller copilot",fn:"Sales",pt:"assistant",d:"Prepares account briefs, summarizes customer history from CRM and email, suggests next steps, and drafts follow-ups and CRM updates so sellers spend more time selling.",o:{rev:3,emp:2,speed:1},p:{sales:3,meet:1,proposal:1},im:4,cx:2,n:{data:2,content:2,platform:1},r:"low",ind:{prof:1.15,fs:1.1,mfg:1.05},sc:"people",k:["Selling time per week","Pipeline velocity","CRM data completeness","Win rate"],f:"Pilot with one sales team for one quarter and compare activity and pipeline against peers."},
+{id:"rfp",name:"Proposal and RFP response drafting",fn:"Sales & marketing",pt:"rag",d:"Drafts proposal sections, compliance matrices and RFP answers from an approved library of past responses, case studies and product content, for experts to review and refine.",o:{rev:2,speed:3,emp:2},p:{proposal:3,sales:1},im:3,cx:2,n:{content:3,gov:1},r:"med",ind:{prof:1.25,pub:1.0,mfg:1.05},sc:"none",k:["Hours per proposal","Responses submitted per quarter","Win rate","Reuse of approved content"],f:"Curate the last two years of winning responses into an approved library, then pilot on live bids."},
+{id:"contract",name:"Contract and policy review",fn:"Legal & risk",pt:"rag",d:"Compares contracts and policies against standard positions and playbooks, flags deviations and missing clauses, and drafts redlines for legal to approve.",o:{risk:3,speed:2,cost:1},p:{compliance:3,docs:1},im:3,cx:3,n:{content:2,gov:3,skills:1},r:"high",ind:{fs:1.2,ins:1.15,hc:1.1,pub:1.1,prof:1.1},sc:"none",k:["Review cycle time","Deviation detection rate","Outside counsel spend","Contracts reviewed per FTE"],f:"Start with one high-volume agreement type, such as NDAs or vendor contracts, and a written playbook."},
+{id:"regchange",name:"Regulatory change monitoring",fn:"Legal & risk",pt:"agent",d:"Tracks new and changed regulations, summarizes what changed, maps it to affected policies and controls, and opens tasks for owners.",o:{risk:3,speed:1,cost:1},p:{compliance:3},im:3,cx:3,n:{content:2,gov:2,skills:2},r:"med",ind:{fs:1.25,ins:1.2,hc:1.2,util:1.15,pub:1.0,retail:0.85,prof:0.9},sc:"none",k:["Time from publication to impact assessment","Policies mapped to obligations","Audit findings","Analyst hours"],f:"Pilot with one regulator's feed and one policy domain; compare to the current manual log."},
+{id:"fraud",name:"Fraud and anomaly detection",fn:"Risk",pt:"predictive",d:"Scores transactions, claims or payments for unusual patterns in near real time and prioritizes investigator queues, with explanations for every alert.",o:{risk:3,cost:2,rev:1},p:{fraud:3,finance:1},im:5,cx:4,n:{data:3,platform:2,skills:3,gov:2},r:"high",ind:{fs:1.25,ins:1.25,retail:1.1,pub:1.1,hc:1.1,prof:0.75},sc:"cust",k:["Fraud loss rate","False-positive rate","Investigator productivity","Detection lead time"],f:"Back-test a model on 12 to 24 months of labeled history before any live scoring."},
+{id:"forecast",name:"Demand and inventory forecasting",fn:"Planning",pt:"predictive",d:"Combines sales history, promotions, seasonality and external signals to forecast demand by product and location, and recommends inventory and staffing levels.",o:{cost:2,rev:2,speed:1,cx:1},p:{forecast:3,field:1},im:4,cx:4,n:{data:3,platform:2,skills:3},r:"low",ind:{retail:1.25,mfg:1.25,log:1.2,util:1.1,hc:0.95,prof:0.6,fs:0.6,ins:0.6,pub:0.8},sc:"none",k:["Forecast accuracy (MAPE)","Inventory carrying cost","Stockouts","Planner hours"],f:"Run a shadow forecast for one product family for two cycles and compare to the current plan."},
+{id:"churn",name:"Churn prediction and retention offers",fn:"Customer",pt:"predictive",d:"Identifies customers most likely to leave and why, then recommends the next best action or offer for service and sales teams to act on.",o:{rev:3,cx:2},p:{forecast:2,contact:1,sales:1},im:4,cx:3,n:{data:3,skills:2,platform:2},r:"med",ind:{fs:1.15,ins:1.15,retail:1.1,util:1.1,prof:1.0,pub:0.5,mfg:0.85},sc:"cust",k:["Retention rate","Save rate on targeted customers","Customer lifetime value","Offer cost"],f:"Build a first model on existing customer data and test one retention play against a control group."},
+{id:"pdm",name:"Predictive maintenance",fn:"Operations",pt:"predictive",d:"Uses sensor and maintenance history to predict failures before they happen and schedule work at the right time, reducing unplanned downtime.",o:{cost:3,risk:1,cx:1},p:{field:3},im:5,cx:4,n:{data:3,platform:3,skills:3},r:"med",ind:{mfg:1.3,util:1.3,log:1.25,hc:0.8,retail:0.7,pub:0.85,fs:0.4,ins:0.4,prof:0.4},sc:"none",k:["Unplanned downtime","Maintenance cost per asset","Mean time between failures","Truck rolls"],f:"Instrument one critical asset class and prove prediction accuracy over a full maintenance cycle."},
+{id:"close",name:"Finance close and reconciliation automation",fn:"Finance",pt:"agent",d:"Matches transactions, explains variances, drafts journal entries and close commentary, and routes exceptions to accountants for approval.",o:{cost:3,speed:2,risk:1},p:{finance:3,docs:1},im:3,cx:3,n:{data:2,platform:2,gov:2},r:"med",ind:{},sc:"none",k:["Days to close","Manual reconciliations","Exceptions per period","Audit adjustments"],f:"Automate one high-volume reconciliation end to end with human sign-off."},
+{id:"itsd",name:"IT service desk virtual agent",fn:"IT",pt:"agent",d:"Resolves common requests such as password resets, access and how-to questions, summarizes tickets for engineers, and suggests fixes from past incidents.",o:{cost:3,emp:2,speed:1},p:{it:3,kb:1},im:3,cx:2,n:{content:2,platform:2,gov:1},r:"low",ind:{},sc:"people",k:["Ticket deflection","Mean time to resolve","Cost per ticket","Employee satisfaction with IT"],f:"Automate the top ten ticket types, which are usually a large share of volume."},
+{id:"aiops",name:"AIOps incident correlation",fn:"IT",pt:"predictive",d:"Correlates alerts across monitoring tools, suppresses noise, suggests probable root cause, and drafts incident timelines and post-incident reviews.",o:{cost:2,risk:2,cx:1,speed:1},p:{it:3},im:3,cx:4,n:{data:3,platform:3,skills:2},r:"med",ind:{fs:1.1,retail:1.05,log:1.05},sc:"none",k:["Alert noise reduction","Mean time to detect and resolve","Major incidents","Engineer on-call hours"],f:"Connect two or three monitoring sources for one critical service and measure noise reduction."},
+{id:"hr",name:"HR and onboarding assistant",fn:"People",pt:"rag",d:"Answers employee questions on benefits, policies and leave, guides new hires through onboarding tasks, and hands sensitive cases to HR with context.",o:{emp:3,cost:2},p:{hr:3,kb:1},im:3,cx:2,n:{content:3,gov:2},r:"med",ind:{},sc:"people",k:["HR tickets deflected","Time to productivity for new hires","Employee satisfaction","HR hours on routine questions"],f:"Launch with benefits and leave questions for one region before open enrollment."},
+{id:"marketing",name:"Marketing content generation",fn:"Marketing",pt:"genai",d:"Drafts on-brand copy, variants and localized versions for campaigns, product pages and social, with brand and compliance checks before anything is published.",o:{rev:3,speed:2},p:{marketing:3,proposal:1},im:3,cx:2,n:{content:2,gov:2,data:1},r:"med",ind:{retail:1.2,prof:1.05,fs:0.95,pub:0.7,util:0.8},sc:"none",k:["Content cycle time","Assets produced per marketer","Campaign conversion","Agency spend"],f:"Pilot on one campaign with a brand-voice guide and a mandatory human review step."},
+{id:"devcopilot",name:"Developer productivity with AI coding assistants",fn:"Engineering",pt:"code",d:"Gives developers AI help with writing, explaining, testing and reviewing code inside their existing tools and pipelines.",o:{speed:3,emp:2,cost:1},p:{dev:3},im:3,cx:2,n:{platform:2,gov:2,skills:1},r:"low",ind:{prof:1.1,fs:1.05},sc:"people",k:["Lead time for changes","Pull request cycle time","Developer satisfaction","Test coverage"],f:"Enable two or three teams for 90 days and compare delivery metrics with their previous quarter."},
+{id:"modern",name:"Legacy application modernization accelerator",fn:"Engineering",pt:"code",d:"Uses AI to document legacy code (including COBOL and older .NET or Java), map business rules and dependencies, and speed up refactoring, test generation and migration.",o:{speed:3,cost:2,risk:1},p:{dev:3},im:4,cx:4,n:{platform:3,skills:3,gov:2},r:"med",ind:{fs:1.2,ins:1.2,pub:1.2,hc:1.05,util:1.05},sc:"none",k:["Code documented","Modernization cost per application","Defects found in testing","Mainframe or license cost avoided"],f:"Run a four-to-six week proof of value on one bounded application to document rules and refactor one module."},
+{id:"insights",name:"Ask-your-data executive insights",fn:"Leadership",pt:"analytics",d:"Lets leaders ask questions of governed business data in plain language and get charts, explanations and narrative summaries instead of waiting for a report.",o:{speed:3,emp:1,rev:1},p:{forecast:2,kb:1,finance:1},im:3,cx:3,n:{data:3,platform:2,gov:2},r:"med",ind:{},sc:"none",k:["Time to answer business questions","Ad hoc report requests","Decision cycle time","Leader adoption"],f:"Start with one trusted semantic model, such as sales or operations KPIs, and five executive users."},
+{id:"field",name:"Field service technician assistant",fn:"Operations",pt:"rag",d:"Gives technicians instant answers from manuals, service history and parts data on a mobile device, and drafts the work order notes when the job is done.",o:{cost:2,cx:2,emp:2},p:{field:2,kb:2},im:3,cx:3,n:{content:3,platform:2},r:"low",ind:{mfg:1.2,util:1.25,log:1.1,hc:0.9,pub:0.7,fs:0.4,ins:0.5,prof:0.5,retail:0.7},sc:"none",k:["First-time fix rate","Repeat visits","Time on site","Technician ramp-up time"],f:"Load manuals for one equipment line and pilot with one technician crew."},
+{id:"casesum",name:"Case and correspondence summarization",fn:"Operations",pt:"genai",d:"Summarizes long case files, claims or service histories and drafts correspondence for caseworkers to edit, so decisions are faster and more consistent.",o:{cost:2,cx:2,emp:2,speed:1},p:{docs:2,contact:2,kb:1},im:3,cx:2,n:{content:2,gov:3},r:"high",ind:{pub:1.25,hc:1.2,ins:1.2,fs:1.05,mfg:0.6,retail:0.7},sc:"cust",k:["Time per case","Backlog size","Correspondence turnaround","Quality review scores"],f:"Pilot with one caseworker team; keep a person accountable for every decision and letter."},
+{id:"quality",name:"Visual quality inspection",fn:"Operations",pt:"vision",d:"Uses cameras and computer vision to spot defects on the line in real time, so issues are caught earlier and scrap and returns fall.",o:{cost:2,risk:2,cx:1},p:{field:1,fraud:2},im:4,cx:4,n:{data:3,platform:3,skills:3},r:"low",ind:{mfg:1.35,log:0.8,retail:0.5,hc:0.6,util:0.8,fs:0.25,ins:0.25,prof:0.25,pub:0.4},sc:"none",k:["Defect escape rate","Scrap and rework cost","Inspection throughput","Customer returns"],f:"Collect labeled images for one defect type on one line and prove detection accuracy offline first."}];
+
+const FOUND={
+ data:["Build the data foundation","Stand up a governed data platform for the one or two domains your top use cases depend on, with a catalog and clear owners."],
+ content:["Clean up content and permissions","Review oversharing, retire stale sites and apply sensitivity labels before any assistant indexes your content. This is the most common blocker for grounded assistants."],
+ platform:["Land a secure cloud foundation","Put identity, networking, policy and cost controls in place so AI services have a well-governed home and pilots don't need re-work."],
+ gov:["Publish AI guardrails","Approve a one-page acceptable-use policy, a lightweight risk review for each use case, and logging for prompts and outputs."],
+ skills:["Build skills alongside a partner","Pair a partner-led pilot with a small internal team and champions network so the capability stays after the engagement."],
+ sponsor:["Name an owner and a measure","Assign an executive sponsor and tie the first pilot to one KPI and a baseline, so the funding conversation is about outcomes."]};
+
+const SAMPLES=[
+ {t:"Regional insurer",d:"1,800 employees. Wants lower cost to serve and faster claims.",s:{org:"Regional insurer (sample)",ind:"ins",size:"m",cloud:"azure",suite:"m365",outs:["cost","cx","risk"],pains:{docs:2,contact:2,compliance:1,kb:1,fraud:1},rd:{data:2,content:2,platform:3,gov:2,skills:2,sponsor:3}}},
+ {t:"Mid-size manufacturer",d:"4,000 employees. Downtime and forecasting are hurting margins.",s:{org:"Mid-size manufacturer (sample)",ind:"mfg",size:"l",cloud:"aws",suite:"m365",outs:["cost","rev","speed"],pains:{field:2,forecast:2,sales:1,it:1,proposal:1},rd:{data:2,content:1,platform:2,gov:1,skills:1,sponsor:2}}},
+ {t:"State agency",d:"6,500 employees. Backlogs, legacy systems and a lean HR team.",s:{org:"State agency (sample)",ind:"pub",size:"l",cloud:"azure",suite:"m365",outs:["cx","emp","risk"],pains:{contact:2,docs:2,kb:2,dev:2,hr:1},rd:{data:1,content:2,platform:2,gov:3,skills:1,sponsor:2}}}];
+
+/* ---------- state ---------- */
+const blank=()=>({org:"",ind:"",size:"",cloud:"",suite:"",outs:[],pains:{},rd:{}});
+let S=blank(),step=0,maxStep=0,showAll=false;
+try{const j=JSON.parse(localStorage.getItem("aiud")||"null");if(j&&j.outs)S=Object.assign(blank(),j)}catch(e){}
+const save=()=>{try{localStorage.setItem("aiud",JSON.stringify(S))}catch(e){}};
+
+/* ---------- scoring ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function score(){
+  const W=[3,2,1];
+  const sizeF={s:.9,m:1,l:1.06,xl:1.1}[S.size]||1;
+  const res=UC.map(u=>{
+    let of=0;S.outs.forEach((o,i)=>{of+=W[i]*(u.o[o]||0)});
+    const ofN=S.outs.length?of/18:0;
+    let pf=0;const hits=[];Object.entries(S.pains).forEach(([p,v])=>{if(v&&u.p[p]){pf+=v*u.p[p];hits.push([p,v])}});
+    const pfN=Math.min(1,pf/6);
+    const indF=u.ind[S.ind]||1;
+    const scF=u.sc==="none"?1:sizeF;
+    let value=96*(.45*ofN+.40*pfN+.15*u.im/5)*indF*scF;
+    if(value>80)value=80+(value-80)*.5;
+    value=Math.round(clamp(value,3,97));
+    let wsum=0,gsum=0;const gaps=[];
+    Object.entries(u.n).forEach(([d,w])=>{const r=S.rd[d]||2;const g=(4-r)/3;wsum+=w;gsum+=w*g;if(r<=2&&w>=2)gaps.push(d)});
+    let effort=4+u.cx*11+(wsum?gsum/wsum:0)*28;
+    const gv=S.rd.gov||2;
+    if(u.r==="high")effort+=(4-gv)*4;else if(u.r==="med")effort+=(4-gv)*1.5;
+    if(u.pt==="assistant"&&S.suite==="other")effort+=6;
+    if(S.cloud==="onprem"&&u.pt!=="assistant")effort+=5;
+    effort=Math.round(clamp(effort,5,97));
+    const prio=value*.65+(100-effort)*.35;
+    const q=value>=50?(effort<50?"Quick win":"Strategic bet"):(effort<50?"Easy add-on":"Revisit later");
+    return {u,value,effort,prio,q,hits,gaps,ofHits:S.outs.filter(o=>u.o[o])};
+  });
+  res.sort((a,b)=>b.prio-a.prio||b.value-a.value);
+  res.forEach((r,i)=>r.rank=i+1);
+  return res;
+}
+function tech(u){
+  const t=TECH[u.pt];
+  if(u.pt==="assistant")return t[S.suite]||t.other;
+  return t[S.cloud]||t.x;
+}
+
+/* ---------- builders ---------- */
+const label=(arr,id)=>(arr.find(a=>a[0]===id)||["",""])[1];
+function radios(el,name,arr){
+  $(el).innerHTML=arr.map(([v,l])=>`<label class="chip"><input type="radio" name="${name}" value="${v}" ${S[name]===v?"checked":""}><span>${esc(l)}</span></label>`).join("");
+  $(el).addEventListener("change",e=>{S[name]=e.target.value;save();validate()});
+}
+function drawOuts(){
+  $("#outs").innerHTML=OUT.map(([id,t,d])=>{const i=S.outs.indexOf(id);return `<button type="button" class="out ${i>=0?"sel":""}" data-o="${id}" aria-pressed="${i>=0}"><span class="rk" aria-hidden="true">${i>=0?i+1:""}</span><h3>${t}</h3><p>${d}</p>${i>=0?`<span class="vh">Priority ${i+1}</span>`:""}</button>`}).join("");
+}
+function drawPains(){
+  const L=["Not an issue","Some pain","Major pain"];
+  $("#pains").innerHTML=PAIN.map(([id,f,s])=>{const v=S.pains[id]||0;return `<button type="button" class="pain" data-p="${id}" data-v="${v}" aria-label="${esc(s)}: ${L[v]}"><span class="f">${f}</span><span class="s">${s}</span><span class="lv">${["Tap to rate","Some pain","Major pain"][v]}</span></button>`}).join("");
+}
+function drawRd(){
+  $("#rd").innerHTML=RD.map(([id,t,q,opts])=>`<fieldset><legend>${t}</legend><p class="hint">${q}</p><div class="opts">${opts.map((o,i)=>`<label class="chip"><input type="radio" name="rd_${id}" value="${i+1}" ${S.rd[id]===i+1?"checked":""}><span><i>${i+1}</i>${o}</span></label>`).join("")}</div></fieldset>`).join("");
+}
+const STEPN=["Welcome","Context","Outcomes","Friction","Readiness","Results"];
+function drawSteps(){
+  $("#steps").innerHTML=STEPN.slice(1).map((n,i)=>{const k=i+1;const cls=k===step?"on":(k<=maxStep?"done":"");return `<button role="tab" aria-selected="${k===step}" class="${cls}" data-go="${k}" ${k>maxStep?"disabled":""}><b>${k===5?"✓":k}</b>${n}</button>`}).join("");
+}
+function validate(){
+  const ok1=S.ind&&S.size&&S.cloud&&S.suite;
+  $("#n1").setAttribute("aria-disabled",!ok1);$("#s1msg").textContent=ok1?"":"Answer all four to continue.";
+  const ok2=S.outs.length>0;
+  $("#n2").setAttribute("aria-disabled",!ok2);$("#s2msg").textContent=ok2?`${S.outs.length} of 3 chosen`:"Choose at least one outcome.";
+  const np=Object.values(S.pains).filter(Boolean).length;
+  $("#n3").setAttribute("aria-disabled",!np);$("#s3msg").textContent=np?`${np} selected`:"Select at least one friction point.";
+  const nr=RD.filter(r=>S.rd[r[0]]).length;
+  $("#n4").setAttribute("aria-disabled",nr<RD.length);$("#s4msg").textContent=nr<RD.length?`${nr} of ${RD.length} answered`:"All set";
+  return [true,ok1,ok1&&ok2,ok1&&ok2&&np>0,ok1&&ok2&&np>0&&nr===RD.length,ok1&&ok2&&np>0&&nr===RD.length];
+}
+function go(k,scroll=true){
+  const v=validate();
+  while(k>0&&!v[k-1])k--;
+  step=k;if(v[4])maxStep=5;maxStep=Math.max(maxStep,step);
+  document.querySelectorAll(".panel").forEach((p,i)=>p.classList.toggle("on",i===step));
+  drawSteps();
+  if(step===5)renderResults();
+  if(scroll)$("#tool").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+
+/* ---------- results ---------- */
+let R=[];
+function renderResults(){
+  R=score();
+  const org=S.org.trim()||"Your organization";
+  $("#rlabel").textContent=("RESULTS FOR "+org).toUpperCase();
+  const qw=R.filter(r=>r.q==="Quick win"),sb=R.filter(r=>r.q==="Strategic bet");
+  const rdAvg=RD.reduce((a,r)=>a+(S.rd[r[0]]||0),0)/RD.length;
+  const rdPct=Math.round((rdAvg-1)/3*100);
+  const lows=RD.filter(r=>(S.rd[r[0]]||0)<=2).map(r=>r[0]);
+  const top=R.slice(0,3);
+  const outTxt=S.outs.map(o=>OUT.find(x=>x[0]===o)[3]);
+  const lst=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+  const stage=rdPct>=67?"well positioned to scale beyond pilots":rdPct>=40?"ready for focused pilots, with some foundations to strengthen":"early in readiness, so the first moves should be low-risk and foundation-building";
+  const start=qw[0]||R.reduce((a,b)=>(b.value>=45&&b.effort<a.effort)?b:a,R[0]);
+  const summary=`${esc(org)} is prioritizing ${esc(lst(outTxt))}. The highest-ranked opportunities are <b>${esc(top[0].u.name)}</b>, ${esc(top[1].u.name)} and ${esc(top[2].u.name)}. With ${qw.length} quick win${qw.length===1?"":"s"} and ${sb.length} strategic bet${sb.length===1?"":"s"} on the board, the organization is ${stage}. Best first pilot: <b>${esc(start.u.name)}</b>.`;
+  const list=showAll?R:R.slice(0,8);
+  $("#results").innerHTML=`
+  <div class="sum"><div class="t">Executive summary</div><p>${summary}</p></div>
+  <div class="figs">
+    <div class="fg"><b>${R.length}</b><span>use cases assessed</span></div>
+    <div class="fg"><b>${qw.length}</b><span>quick wins: high value, lower effort</span></div>
+    <div class="fg"><b>${sb.length}</b><span>strategic bets: high value, higher effort</span></div>
+    <div class="fg"><b>${rdPct}%</b><span>overall readiness</span></div>
+  </div>
+  <div class="sec"><h2>Value and effort</h2><p class="hint">Top 12 use cases. Numbers match the ranked list below. Hover, tap or tab to a dot for scores; select it to jump to the details.</p>
+    <div class="mx"><div class="chart" id="chart"></div>
+    <div><ul class="qk">
+      <li><b>Quick wins</b><span>High value, lower effort. Start here to prove value inside 90 days.</span></li>
+      <li><b>Strategic bets</b><span>High value, more effort. Fund a scoped pilot once foundations are in place.</span></li>
+      <li><b>Easy add-ons</b><span>Lower value, lower effort. Bundle with a quick win when the platform is already there.</span></li>
+      <li><b>Revisit later</b><span>Lower value today, higher effort. Park and recheck in six months.</span></li></ul></div></div>
+  </div>
+  <div class="sec"><h2>Ranked use cases</h2><p class="hint">Ranked by value (65%) and ease (35%). Open any row to see why it scored that way, what to measure, and a first step.</p>
+    <div class="list">${list.map(card).join("")}</div>
+    <div class="more"><button class="btn sm" id="moreb">${showAll?"Show top 8 only":`Show all ${R.length}`}</button></div>
+  </div>
+  <div class="sec"><h2>Readiness and foundations</h2><p class="hint">Readiness raises or lowers effort. Areas at 2 or below are where to invest first.</p>
+    <div class="rdg"><ul class="bars">${RD.map(([id,t])=>{const v=S.rd[id]||0;return `<li><span>${t}</span><span class="tr"><s class="${v<=2?"lo":""}" style="width:${v/4*100}%"></s></span><b>${v}/4</b></li>`}).join("")}</ul>
+    <ul class="fnd">${(lows.length?lows:["sponsor"]).slice(0,4).map(d=>`<li><b>${FOUND[d][0]}</b>${FOUND[d][1]}</li>`).join("")}${lows.length?"":`<li><b>Strong starting line</b>No readiness area is at 2 or below, so you can move straight to pilots and plan for scale.</li>`}</ul></div>
+  </div>
+  <div class="sec"><h2>Roadmap</h2><p class="hint">A starting sequence to refine with the sponsor and delivery team.</p>
+    <div class="road">${roadmap(qw,sb,lows)}</div>
+    <div class="acts"><button class="btn p" id="copyb">Copy summary</button><button class="btn" id="csvb">Download CSV</button><button class="btn" id="printb">Print or save as PDF</button><button class="btn" id="editb">Change answers</button><button class="btn" id="resetb">Start over</button></div>
+  </div>`;
+  drawChart();
+}
+function card(r){
+  const u=r.u;
+  const why=[];
+  if(r.ofHits.length)why.push(`Supports your ${r.ofHits.map(o=>`<b>${esc(label(OUT,o).toLowerCase())}</b>`).join(" and ")} priorit${r.ofHits.length>1?"ies":"y"}.`);
+  else why.push("Does not directly support your top outcomes, which holds its value down.");
+  if(r.hits.length)why.push(`Addresses ${r.hits.map(([p,v])=>`${PAIN.find(x=>x[0]===p)[2].charAt(0).toLowerCase()+PAIN.find(x=>x[0]===p)[2].slice(1)}${v===2?" (major)":""}`).join("; ")}.`);
+  const im=u.ind[S.ind];if(im&&im>=1.15)why.push(`Especially relevant in ${esc(label(IND,S.ind).toLowerCase())}.`);if(im&&im<.8)why.push(`Less common in ${esc(label(IND,S.ind).toLowerCase())}.`);
+  if(r.gaps.length)why.push(`Effort is higher because it depends on ${r.gaps.map(g=>label(RD,g).toLowerCase()).join(" and ")}, which ${r.gaps.length>1?"are":"is"} still developing.`);
+  if(u.r==="high")why.push("Higher-risk use case: keep a person in the loop and complete a responsible AI review.");
+  return `<div class="uc" id="uc-${u.id}"><button aria-expanded="false" aria-controls="d-${u.id}">
+    <span class="rnk">${r.rank}</span>
+    <span><h3>${u.name}</h3><span class="tg"><span class="tag ${r.q==="Quick win"?"qw":""}">${r.q}</span><span>${u.fn}</span><span>${PATNAME[u.pt]}</span></span></span>
+    <span class="meter"><span>Value <b>${r.value}</b></span><i><s style="width:${r.value}%"></s></i></span>
+    <span class="meter e"><span>Effort <b>${r.effort}</b></span><i><s style="width:${r.effort}%"></s></i></span>
+    <span class="chev" aria-hidden="true"></span></button>
+    <div class="det" id="d-${u.id}"><p class="d">${u.d}</p>
+      <div class="dg"><div><h4>Measure success by</h4><ul>${u.k.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+      <div><h4>Example technology</h4><p>${esc(tech(u))}</p></div>
+      <div><h4>First step</h4><p>${u.f}</p></div></div>
+      <div class="why"><b>Why it ranks #${r.rank}: </b>${why.join(" ")}</div></div></div>`;
+}
+function roadmap(qw,sb,lows){
+  const now=qw.slice(0,2),pool=R.filter(r=>!now.includes(r));
+  const next=(sb.length?sb:pool).filter(r=>!now.includes(r)).slice(0,2);
+  const later=pool.filter(r=>!next.includes(r)&&r.value>=45).slice(0,3);
+  const nowL=(now.length?now:R.slice(0,1)).map(r=>`<li>Pilot <b>${r.u.name}</b> with one team and a measured baseline</li>`);
+  lows.slice(0,2).forEach(d=>nowL.push(`<li>${FOUND[d][0]}</li>`));
+  if(!lows.length)nowL.push("<li>Set up a value-tracking dashboard for every pilot</li>");
+  const nextL=next.map(r=>`<li>Scope and fund <b>${r.u.name}</b></li>`);
+  nextL.push("<li>Scale the winning pilot to more teams</li>");
+  const laterL=later.map(r=>`<li>${r.u.name}</li>`);
+  laterL.push("<li>Re-run this assessment to refresh priorities</li>");
+  return `<div><div class="h">Now</div><h3>First 90 days</h3><ul>${nowL.join("")}</ul></div>
+  <div><div class="h">Next</div><h3>3 to 6 months</h3><ul>${nextL.join("")}</ul></div>
+  <div><div class="h">Later</div><h3>6 to 12 months</h3><ul>${laterL.join("")}</ul></div>`;
+}
+function drawChart(){
+  const el=$("#chart");if(!el)return;
+  const W=Math.max(300,el.clientWidth||600),H=Math.round(Math.min(460,Math.max(320,W*.72)));
+  const m={l:40,r:14,t:14,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const x=v=>m.l+v/100*iw,y=v=>m.t+(1-v/100)*ih;
+  const pts=R.slice(0,12).map(r=>({r,x:x(r.effort),y:y(r.value)}));
+  for(let it=0;it<60;it++)for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;const min=29;if(d<min){const p=(min-d)/2;dx/=d;dy/=d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p}}
+  pts.forEach(p=>{p.x=clamp(p.x,m.l+14,W-m.r-14);p.y=clamp(p.y,m.t+14,m.t+ih-14)});
+  const ql=(t,tx,ty,anc)=>`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="13" font-weight="700" fill="var(--mut)" letter-spacing=".06em">${t.toUpperCase()}</text>`;
+  const ticks=[0,25,50,75,100];
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Value versus effort matrix for the top 12 use cases. ${pts.map(p=>`${p.r.rank}. ${p.r.u.name}: value ${p.r.value}, effort ${p.r.effort}`).join("; ")}">
+   <rect x="${x(0)}" y="${y(100)}" width="${iw/2}" height="${ih/2}" fill="var(--q)"/>
+   ${ticks.map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y(0)}" y2="${y(100)}" stroke="var(--hair)" stroke-width="${t===50?1.5:1}" ${t===50?"":'stroke-dasharray="2 4"'}/><line x1="${x(0)}" x2="${x(100)}" y1="${y(t)}" y2="${y(t)}" stroke="var(--hair)" stroke-width="${t===50?1.5:1}" ${t===50?"":'stroke-dasharray="2 4"'}/>`).join("")}
+   ${ticks.map(t=>`<text x="${x(t)}" y="${y(0)+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${t}</text><text x="${x(0)-8}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${t}</text>`).join("")}
+   <text x="${x(50)}" y="${H-4}" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="700">Effort →</text>
+   <text transform="translate(12 ${y(50)}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="700">Value →</text>
+   ${ql("Quick wins",x(1.5),y(97)+8,"start")}${ql("Strategic bets",x(98.5),y(97)+8,"end")}${ql("Easy add-ons",x(1.5),y(3),"start")}${ql("Revisit later",x(98.5),y(3),"end")}
+   ${pts.map(p=>`<g class="dotg" tabindex="0" role="button" data-id="${p.r.u.id}" aria-label="${p.r.rank}. ${esc(p.r.u.name)}, value ${p.r.value}, effort ${p.r.effort}"><circle class="d" cx="${p.x}" cy="${p.y}" r="13" fill="var(--dot)" stroke="var(--bg)" stroke-width="2"/><circle cx="${p.x}" cy="${p.y}" r="20" fill="transparent"/><text x="${p.x}" y="${p.y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--dotink)" pointer-events="none">${p.r.rank}</text></g>`).join("")}
+  </svg><div class="tip" id="tip"></div>`;
+  const tip=$("#tip");
+  const show=g=>{const r=R.find(z=>z.u.id===g.dataset.id);const c=g.querySelector("circle");const cx=+c.getAttribute("cx"),cy=+c.getAttribute("cy");const sc=el.clientWidth/W;tip.innerHTML=`<b>${r.rank}. ${esc(r.u.name)}</b>Value ${r.value} · Effort ${r.effort} · ${r.q}`;tip.style.opacity=1;const tw=tip.offsetWidth;let lx=cx*sc+16;if(lx+tw>el.clientWidth)lx=cx*sc-tw-16;tip.style.left=Math.max(0,lx)+"px";tip.style.top=Math.max(0,cy*sc-20)+"px"};
+  const hide=()=>{tip.style.opacity=0};
+  el.querySelectorAll(".dotg").forEach(g=>{g.addEventListener("mouseenter",()=>show(g));g.addEventListener("mouseleave",hide);g.addEventListener("focus",()=>show(g));g.addEventListener("blur",hide);
+    const open=()=>{const id=g.dataset.id;let c=document.getElementById("uc-"+id);if(!c){showAll=true;renderResults();c=document.getElementById("uc-"+id)}c.classList.add("open");c.querySelector("button").setAttribute("aria-expanded","true");c.scrollIntoView({behavior:"smooth",block:"center"})};
+    g.addEventListener("click",open);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
+}
+function summaryText(){
+  const org=S.org.trim()||"Your organization";
+  const L=[`AI use-case discovery: ${org}`,`Industry: ${label(IND,S.ind)} | Employees: ${label(SIZE,S.size)} | Cloud: ${label(CLOUD,S.cloud)}`,`Priorities: ${S.outs.map((o,i)=>`${i+1}. ${label(OUT,o)}`).join("  ")}`,"","Top use cases (value / effort):"];
+  R.slice(0,8).forEach(r=>L.push(`${r.rank}. ${r.u.name} (${r.value} / ${r.effort}) - ${r.q}`));
+  L.push("","Readiness: "+RD.map(r=>`${r[1]} ${S.rd[r[0]]}/4`).join(", "));
+  L.push("","Generated with Darin Hendrix's AI use-case discovery demo. Scores are directional.");
+  return L.join("\n");
+}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g&&!g.disabled&&g.getAttribute("aria-disabled")!=="true"){go(+g.dataset.go);return}
+  const o=e.target.closest(".out");if(o){const id=o.dataset.o,i=S.outs.indexOf(id);if(i>=0)S.outs.splice(i,1);else if(S.outs.length<3)S.outs.push(id);else{toast("You already have three. Remove one first.");return}save();drawOuts();validate();$(`.out[data-o="${id}"]`).focus();return}
+  const p=e.target.closest(".pain");if(p){const id=p.dataset.p;S.pains[id]=((S.pains[id]||0)+1)%3;if(!S.pains[id])delete S.pains[id];save();drawPains();validate();$(`.pain[data-p="${id}"]`).focus();return}
+  const sb=e.target.closest("[data-sample]");if(sb){S=JSON.parse(JSON.stringify(SAMPLES[+sb.dataset.sample].s));save();initForms();maxStep=5;go(5);toast("Sample loaded. Change any answer to see the results move.");return}
+  const u=e.target.closest(".uc>button");if(u){const c=u.parentElement;const o2=c.classList.toggle("open");u.setAttribute("aria-expanded",o2);return}
+  if(e.target.id==="moreb"){showAll=!showAll;renderResults();$("#moreb").scrollIntoView({block:"center"});return}
+  if(e.target.id==="copyb"){const t=summaryText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Summary copied to clipboard"),()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Summary copied to clipboard")}catch(x){toast("Copy is blocked here")}ta.remove()});return}
+  if(e.target.id==="csvb"){const q=s=>`"${String(s).replace(/"/g,'""')}"`;const rows=[["Rank","Use case","Function","Pattern","Value","Effort","Quadrant","First step"].map(q).join(",")].concat(R.map(r=>[r.rank,r.u.name,r.u.fn,PATNAME[r.u.pt],r.value,r.effort,r.q,r.u.f].map(q).join(",")));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download="ai-use-case-shortlist.csv";document.body.appendChild(a);a.click();a.remove();return}
+  if(e.target.id==="printb"){document.querySelectorAll(".uc").forEach(c=>c.classList.add("open"));window.print();return}
+  if(e.target.id==="editb"){go(1);return}
+  if(e.target.id==="resetb"){S=blank();save();maxStep=0;showAll=false;initForms();go(0);return}
+});
+document.addEventListener("change",e=>{const n=e.target.name||"";if(n.startsWith("rd_")){S.rd[n.slice(3)]=+e.target.value;save();validate()}});
+$("#org").addEventListener("input",e=>{S.org=e.target.value;save()});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(step===5)drawChart()},150)});
+
+function initForms(){
+  $("#org").value=S.org;
+  ["ind","size","cloud","suite"].forEach(k=>{const el=$("#"+k);const n=el.cloneNode(false);el.replaceWith(n)});
+  radios("#ind","ind",IND);radios("#size","size",SIZE);radios("#cloud","cloud",CLOUD);radios("#suite","suite",SUITE);
+  drawOuts();drawPains();drawRd();validate();
+}
+$("#samples").innerHTML=SAMPLES.map((s,i)=>`<button type="button" data-sample="${i}"><b>${s.t}</b><span>${s.d}</span></button>`).join("");
+initForms();
+const v=validate();if(v[5])maxStep=5;
+go(0,false);
+})();
+</script>
+</body>
+</html>
