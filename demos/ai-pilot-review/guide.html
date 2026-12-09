@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Guide: AI Pilot-to-Production Review | Darin Hendrix</title>
+<meta name="claude:search" content="Printable field guide for the AI pilot-to-production review demo: every input explained with what it is, where to find it, typical values and its effect on the verdict.">
+<meta name="description" content="What each input in the AI pilot-to-production review means, where to find it, typical values and how it changes the result.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--hair:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#5f7346,#b9cb9b);--sage:#a9b98f;--sage2:#8fa374;--char:light-dark(#595959,#262626);--tint:light-dark(#f4f4f4,#181818);--q:light-dark(#eef2e8,#1b2016);--warn:light-dark(#8a4b1f,#e0a77a);--warnbg:light-dark(#fbf1ea,#2a1d14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arimo,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:400;letter-spacing:.01em;line-height:1.15;margin:0}
+h3{font-weight:700;letter-spacing:0}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height:60px}
+nav .me{letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
+nav a.l,nav button.l{all:unset;cursor:pointer;color:var(--mut);font-size:15px;padding:10px 0}
+nav a.l:hover,nav button.l:hover{color:var(--ink)}
+nav a.l:focus-visible,nav button.l:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{border-top:6px solid var(--sage)}
+.kick{display:inline-block;background:var(--sage2);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,5vw,52px);letter-spacing:.03em;max-width:18em;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:44em;margin-top:16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--sage2);border-color:var(--sage2);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:18px;color:var(--mut)}
+.toc a{color:var(--acc);font-weight:700;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+section.s{margin-bottom:38px}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px 40px;align-items:start;border-top:2px solid var(--sage2);padding-top:16px;margin-bottom:18px}
+.sh .n{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:6px;letter-spacing:.04em}
+.sh h2{font-size:clamp(24px,3vw,32px);letter-spacing:.02em}
+.sh p{font-size:16px;margin:0;color:var(--mut)}
+.note{font-size:15px;background:var(--q);border-left:4px solid var(--sage2);padding:10px 14px;margin:0 0 18px}
+.note.w{background:var(--warnbg);border-color:var(--warn)}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
+.fld{border:1px solid var(--hair);border-top:4px solid var(--sage);padding:14px 16px 12px;break-inside:avoid}
+.fld:target{border-color:var(--sage2);box-shadow:0 0 0 3px var(--q)}
+.fld header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.fld h3{font-size:18px}
+.fld .def{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.fld dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px;line-height:1.45}
+.fld dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);padding-top:2px}
+.fld dd{margin:0}
+.fld dd code,.tbl code{font:13.5px/1.3 ui-monospace,Consolas,monospace;background:var(--tint);padding:1px 4px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 12px 6px 0;font-weight:700;vertical-align:bottom}
+.tbl td{border-bottom:1px solid var(--hair);padding:8px 12px 8px 0;vertical-align:top}
+.tbl td:first-child{font-weight:700}
+.tw{overflow-x:auto}
+ol.steps{padding-left:22px;font-size:16px;margin:0 0 12px}
+ol.steps li{margin-bottom:6px}
+.foot{font-size:14px;color:var(--mut);padding:20px max(5vw,16px);border-top:1px solid var(--hair)}
+@media(max-width:860px){.sh,.flds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){body{font-size:16px}.fld dl{grid-template-columns:minmax(0,1fr)}.fld dt{padding-top:6px}nav a.l:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:letter;margin:.45in}
+@media print{
+ :root{color-scheme:light}
+ body{font-size:11px;background:#fff;color:#111}
+ nav,.acts,.toc,.noprint{display:none!important}
+ .band{padding:0!important}
+ .hero{border-top:5px solid var(--sage);padding-top:8px!important;margin-bottom:12px}
+ .hero h1{font-size:24px}.hero .lede{font-size:12px;margin-top:6px}.kick{font-size:10px;padding:3px 8px;margin-bottom:8px}
+ section.s{margin-bottom:14px}
+ .sh{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important;padding-top:8px;margin-bottom:8px;break-after:avoid}
+ .sh h2{font-size:18px}.sh p{font-size:11px}
+ .flds{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 12px}
+ .fld{padding:7px 9px 6px;border-top-width:3px}.fld h3{font-size:12.5px}.fld header{margin-bottom:4px}.fld .def{font-size:10px}
+ .fld dl{grid-template-columns:6.3em minmax(0,1fr)!important;gap:2px 8px;font-size:10.5px;line-height:1.35}.fld dt{font-size:9px;padding-top:1px}
+ .note{font-size:11px;padding:6px 10px;margin-bottom:8px}
+ .tbl{font-size:10.5px}.tbl td,.tbl th{padding:4px 8px 4px 0}
+ ol.steps{font-size:11px}
+ .foot{font-size:9.5px;padding:8px 0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="me" href="../../">Darin Hendrix</a>
+  <a class="l" href="./">Open the review</a>
+  <button class="l" type="button" onclick="print()">Print this guide</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
+  <div class="kick">Field guide</div>
+  <h1>AI pilot-to-production review: what each input means</h1>
+  <p class="lede">Every input in the review, in plain language: what it is, where to find it, what is typical and how it changes the result. Estimates are fine; the point is to put the pilots side by side on the same terms.</p>
+  <div class="acts"><a class="btn p" href="./">Open the review</a><button class="btn" type="button" onclick="print()">Print or save as PDF</button></div>
+  <div class="toc">On this page: <a href="#how">How it works</a><a href="#pilots">Step 1: Pilots</a><a href="#score">Step 2: Scorecard</a><a href="#asm">Step 3: Assumptions</a></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap">
+<section class="s" id="how"><div class="sh"><div><div class="n">BEFORE YOU START</div><h2>How the review works</h2></div><p>Work through it with the people who own each pilot, plus someone from security and someone from finance. Size every pilot at full production scale. Answer the scorecard from evidence you could show, not from hope.</p></div><div class="tw"><table class="tbl"><thead><tr><th>Answer</th><th>Means</th><th>Counts as</th></tr></thead><tbody>
+<tr><td>Strong</td><td>In place for this pilot, and you could show it.</td><td>100</td></tr>
+<tr><td>Partial</td><td>Started, or true for part of the pilot.</td><td>50</td></tr>
+<tr><td>Unknown</td><td>Nobody present can confirm it.</td><td>25, and flagged as a gap</td></tr>
+<tr><td>Weak</td><td>Not in place. Unrated items count the same.</td><td>0. Weak data, or weak security or oversight on a high-stakes pilot, is a blocker.</td></tr>
+</tbody></table></div>
+<p style="font-size:16px">Readiness combines data 25%, security 25%, oversight 20%, ownership 15% and cost visibility 15%. Value evidence is scored separately: Baselined 100, Measured 60, Anecdotal 25, None 0. Verdicts: value under 1.2 times cost is <b>stop or redesign</b>; any blocker or readiness under 60 is <b>fix foundations</b>; Anecdotal or None evidence is <b>prove value</b>; otherwise readiness of 70 or more is <b>scale</b>, and 60 to 69 is fix foundations.</p></section><section class="s" id="pilots"><div class="sh"><div><div class="n">STEP 1</div><h2>The pilots</h2></div><p>Each pilot gets a type, which sets sensible starting values. Seat-based pilots are costed per user; everything else is costed per run from tokens. Every pilot also carries platform and people cost, which is often the largest part.</p></div><div class="flds"><article class="fld" id="type"><header><h3>Type</h3></header><dl><dt>What it is</dt><dd>The kind of solution. It sets the volume unit, default tokens, platform cost, support effort and whether it starts as high-stakes.</dd><dt>Where to find it</dt><dd>The pilot's project brief or the team that built it.</dd><dt>Typical</dt><dd>Knowledge assistants and document processing are the most common; workflow agents and customer-facing assistants start as high-stakes.</dd><dt>Effect</dt><dd>Changing type resets that pilot's numbers to the new type's defaults.</dd></dl></article><article class="fld" id="vol"><header><h3>Volume at production scale</h3></header><dl><dt>What it is</dt><dd>Users (for seats) or runs per month: questions, documents, tasks, incidents or conversations, once it is live for everyone it is meant for.</dd><dt>Where to find it</dt><dd>Pilot telemetry multiplied out, or the volume of the process it supports today (ticket counts, document counts, headcount).</dd><dt>Typical</dt><dd>Seats: the target user group. Runs: often 10 to 50 times the pilot volume.</dd><dt>Effect</dt><dd>Model cost, seat cost and value all scale with it; platform and people cost do not, so low volume often means stop or redesign.</dd></dl></article><article class="fld" id="tier"><header><h3>Model tier</h3></header><dl><dt>What it is</dt><dd>Small, mid-tier or frontier model.</dd><dt>Where to find it</dt><dd>The pilot's configuration, or the model named in its architecture.</dd><dt>Typical</dt><dd>Mid-tier for most assistants and agents; small for routing and simple Q&amp;A; frontier for hard reasoning or long documents.</dd><dt>Effect</dt><dd>Sets the price per million tokens from the Assumptions step.</dd></dl></article><article class="fld" id="tokens"><header><h3>Input and output tokens per run</h3></header><dl><dt>What it is</dt><dd>Tokens sent to the model (prompt, retrieved content, tool results) and generated by it, for one complete run including every model call inside it.</dd><dt>Where to find it</dt><dd>AI gateway or provider usage logs divided by run count.</dd><dt>Typical</dt><dd>Q&amp;A 3,000 to 8,000 in; document work 10,000 to 20,000; multi-step agents 30,000 to 60,000.</dd><dt>Effect</dt><dd>Model cost per run = tokens × tier price, plus the usage overhead %.</dd></dl></article><article class="fld" id="seat"><header><h3>Price per seat</h3></header><dl><dt>What it is</dt><dd>Monthly license price per user for seat-based tools.</dd><dt>Where to find it</dt><dd>The license agreement or vendor price list.</dd><dt>Typical</dt><dd>$30 is the Microsoft 365 Copilot list price; coding assistants often cost less.</dd><dt>Effect</dt><dd>Seat cost = users × price. Set it to 0 if the licenses are already sunk.</dd></dl></article><article class="fld" id="mins"><header><h3>Minutes saved</h3></header><dl><dt>What it is</dt><dd>Time a person saves per run, or per user per week for seats, compared with doing the work without AI.</dd><dt>Where to find it</dt><dd>A timed baseline of the old process, or pilot surveys (less reliable).</dd><dt>Typical</dt><dd>Seats 30 to 90 minutes a week; documents 5 to 15 minutes; customer conversations 1 to 3 staff minutes.</dd><dt>Effect</dt><dd>Value = minutes ÷ 60 × loaded rate × share of time that becomes value.</dd></dl></article><article class="fld" id="plat"><header><h3>Platform and hosting</h3></header><dl><dt>What it is</dt><dd>Monthly cost of everything except the model: search index, vector store, gateway, monitoring, hosting and extra licenses.</dd><dt>Where to find it</dt><dd>Cloud cost reports tagged to the pilot.</dd><dt>Typical</dt><dd>$1,000 to $5,000 a month for one solution; less when shared.</dd><dt>Effect</dt><dd>Added to run cost. Shared platforms lower it for every pilot after the first.</dd></dl></article><article class="fld" id="fte"><header><h3>Support effort</h3></header><dl><dt>What it is</dt><dd>Full-time equivalents needed to run, monitor and improve the solution in production.</dd><dt>Where to find it</dt><dd>The team plan. Include prompt and evaluation upkeep, not just infrastructure.</dd><dt>Typical</dt><dd>0.25 for seats, 0.5 for most assistants, 1 to 1.5 for agents and customer-facing work.</dd><dt>Effect</dt><dd>FTE × annual staff cost ÷ 12. Often the largest single cost.</dd></dl></article><article class="fld" id="other"><header><h3>Other value</h3></header><dl><dt>What it is</dt><dd>Monthly value that is not saved time: revenue, avoided cost, reduced losses.</dd><dt>Where to find it</dt><dd>Finance, using a method you could defend.</dd><dt>Typical</dt><dd>Usually 0 until measured.</dd><dt>Effect</dt><dd>Added directly to monthly value.</dd></dl></article><article class="fld" id="hs"><header><h3>High-stakes</h3></header><dl><dt>What it is</dt><dd>The pilot touches customers, patients or regulated decisions, or acts without a person approving.</dd><dt>Where to find it</dt><dd>The use-case description and your risk classification.</dd><dt>Typical</dt><dd>On for agents and customer-facing assistants.</dd><dt>Effect</dt><dd>Makes weak security or weak oversight a blocker.</dd></dl></article></div></section><section class="s" id="score"><div class="sh"><div><div class="n">STEP 2</div><h2>Scorecard</h2></div><p>Six foundations per pilot. Each maps to a function of the NIST AI Risk Management Framework, so the gaps become a governance plan.</p></div><div class="flds"><article class="fld" id="val_d"><header><h3>Value evidence <span style="font-weight:400;color:var(--mut)">· NIST Measure</span></h3></header><dl><dt>What it is</dt><dd>Is the benefit measured against a baseline?</dd><dt>Where to find it</dt><dd>Pilot reports, finance, the business owner.</dd><dt>Typical</dt><dd>Anecdotal is the most common answer.</dd><dt>Effect</dt><dd>Scored separately. Anecdotal or None makes the verdict prove value.</dd></dl></article><article class="fld" id="data_d"><header><h3>Data readiness <span style="font-weight:400;color:var(--mut)">· NIST Map</span></h3></header><dl><dt>What it is</dt><dd>Is the data accurate, classified, owned and approved for this use?</dd><dt>Where to find it</dt><dd>Data owners and the data catalog.</dd><dt>Typical</dt><dd>Partial.</dd><dt>Effect</dt><dd>Weak is a blocker on any pilot.</dd></dl></article><article class="fld" id="sec_d"><header><h3>Security and access <span style="font-weight:400;color:var(--mut)">· NIST Manage</span></h3></header><dl><dt>What it is</dt><dd>Does it only reach what the user is entitled to? Do agents have their own scoped identities?</dd><dt>Where to find it</dt><dd>Security team, identity platform, access reviews.</dd><dt>Typical</dt><dd>Partial; broad sharing and over-permissioned service accounts are common.</dd><dt>Effect</dt><dd>25% of readiness. Weak is a blocker on high-stakes pilots.</dd></dl></article><article class="fld" id="rai_d"><header><h3>Oversight and testing <span style="font-weight:400;color:var(--mut)">· NIST Govern</span></h3></header><dl><dt>What it is</dt><dd>Are outputs tested against an evaluation set, high-stakes actions reviewed by a person, and decisions logged?</dd><dt>Where to find it</dt><dd>The build team and risk or compliance.</dd><dt>Typical</dt><dd>Weak or Unknown outside regulated teams.</dd><dt>Effect</dt><dd>20% of readiness. Weak is a blocker on high-stakes pilots.</dd></dl></article><article class="fld" id="ops_d"><header><h3>Operating owner <span style="font-weight:400;color:var(--mut)">· NIST Govern</span></h3></header><dl><dt>What it is</dt><dd>Is there a named business owner, a run team, monitoring and an incident path?</dd><dt>Where to find it</dt><dd>The project plan or service catalog.</dd><dt>Typical</dt><dd>Partial: a builder, but no run owner.</dd><dt>Effect</dt><dd>15% of readiness.</dd></dl></article><article class="fld" id="cost_d"><header><h3>Cost visibility <span style="font-weight:400;color:var(--mut)">· NIST Manage</span></h3></header><dl><dt>What it is</dt><dd>Is spend tagged to this use case, with a budget and alerts?</dd><dt>Where to find it</dt><dd>Cloud billing and AI gateway reports.</dd><dt>Typical</dt><dd>Unknown or Weak; spend often sits in one shared account.</dd><dt>Effect</dt><dd>15% of readiness.</dd></dl></article></div></section><section class="s" id="asm"><div class="sh"><div><div class="n">STEP 3</div><h2>Assumptions</h2></div><p>Portfolio-wide figures. The defaults are conservative and every one can be changed.</p></div><div class="flds"><article class="fld" id="rate"><header><h3>Loaded labor cost</h3></header><dl><dt>What it is</dt><dd>Hourly cost of the people whose time is saved, including benefits and overhead.</dd><dt>Where to find it</dt><dd>HR or finance standard rates.</dd><dt>Typical</dt><dd>$60 to $100 an hour for office roles in the US. Default $75.</dd><dt>Effect</dt><dd>Multiplies all time-based value.</dd></dl></article><article class="fld" id="real"><header><h3>Share of saved time that becomes value</h3></header><dl><dt>What it is</dt><dd>How much saved time turns into output the business can count.</dd><dt>Where to find it</dt><dd>Finance policy, or judgment; there is rarely data.</dd><dt>Typical</dt><dd>40 to 60%. Default 50%.</dd><dt>Effect</dt><dd>Multiplies all time-based value. At 100% most pilots look better than they are.</dd></dl></article><article class="fld" id="ftecost"><header><h3>Support staff cost</h3></header><dl><dt>What it is</dt><dd>Loaded annual cost of one engineer or analyst who runs these solutions.</dd><dt>Where to find it</dt><dd>HR or finance.</dd><dt>Typical</dt><dd>$140,000 to $200,000. Default $165,000.</dd><dt>Effect</dt><dd>Sets the people cost for every pilot.</dd></dl></article><article class="fld" id="ovh"><header><h3>Usage overhead</h3></header><dl><dt>What it is</dt><dd>Extra tokens beyond the core run: retries, guardrail checks, evaluation and tool calls.</dd><dt>Where to find it</dt><dd>Gateway logs compared with the core design.</dd><dt>Typical</dt><dd>15 to 40%. Default 25%.</dd><dt>Effect</dt><dd>Multiplies model cost.</dd></dl></article><article class="fld" id="tiers"><header><h3>Model price tiers</h3></header><dl><dt>What it is</dt><dd>Price per million input and output tokens for each tier.</dd><dt>Where to find it</dt><dd>Provider price pages.</dd><dt>Typical</dt><dd>Checked December 2026: small $0.10 / $0.50, mid-tier $2 / $10, frontier $4 / $20 (top models up to $8 / $40).</dd><dt>Effect</dt><dd>Sets model cost for every usage-based pilot.</dd></dl></article></div></section>
+</div></main>
+<div class="foot"><div class="wrap">Field guide for a portfolio demo. Prices reflect US list prices checked in December 2026 and change often. Not affiliated with or endorsed by any vendor.</div></div>
+</body>
+</html>

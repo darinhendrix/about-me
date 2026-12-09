@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pilot-to-Production Review | Darin Hendrix</title>
+<meta name="claude:search" content="An interactive AI pilot portfolio review demo: list up to eight AI pilots, size each at production scale, score six foundations (value evidence, data, security, oversight, ownership, cost visibility) mapped to NIST AI RMF, and get a printable one-page review with scale, fix, prove or stop verdicts, run cost at scale and a 90-day plan. Sage and charcoal styling matching a personal portfolio site.">
+<meta name="description" content="Review a portfolio of AI pilots: run cost at production scale, value evidence and governance foundations, with scale, fix, prove or stop verdicts and a 90-day plan. A portfolio demo by Darin Hendrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--hair:light-dark(#dcdcdc,#2e2e2e);--acc:light-dark(#5f7346,#b9cb9b);--sage:#a9b98f;--sage2:#8fa374;--char:light-dark(#595959,#262626);--tint:light-dark(#f4f4f4,#181818);--q:light-dark(#eef2e8,#1b2016);--warn:light-dark(#8a4b1f,#e0a77a);--warnbg:light-dark(#fbf1ea,#2a1d14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arimo,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:400;letter-spacing:.01em;line-height:1.15;margin:0}
+h3{font-weight:700;letter-spacing:0}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;min-height:60px}
+nav .me{letter-spacing:.06em;margin-right:auto;text-decoration:none;font-size:18px}
+nav a.l{text-decoration:none;color:var(--mut);font-size:15px;padding:10px 0}
+nav a.l:hover{color:var(--ink)}
+.hero{border-top:6px solid var(--sage)}
+.kick{display:inline-block;background:var(--sage2);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);letter-spacing:.03em;max-width:16em;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:40em;margin-top:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;color:var(--mut);font-size:15px}
+.meta b{color:var(--ink)}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--sage2);margin-bottom:28px}
+.steps button{all:unset;cursor:pointer;padding:12px 10px 10px 0;border-bottom:4px solid var(--hair);font-size:14px;color:var(--mut);display:block}
+.steps button b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.steps button.on{color:var(--ink);border-color:var(--sage2)}
+.steps button.done{color:var(--ink);border-color:var(--sage)}
+.steps button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{display:none}
+.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 40px;align-items:start;margin-bottom:24px}
+.ph h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:.02em}
+.ph .n{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px;letter-spacing:.04em}
+.fac{border-left:4px solid var(--sage);background:var(--tint);padding:14px 18px}
+.fac .t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.fac q{display:block;font-size:18px;font-style:italic;quotes:none}
+.fac p{font-size:15px;color:var(--mut);margin:8px 0 0}
+fieldset{border:0;padding:0;margin:0 0 26px}
+legend{font-weight:700;font-size:17px;margin-bottom:4px;padding:0}
+.hint{color:var(--mut);font-size:15px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--hair);font-size:16px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{border-color:var(--sage2);background:var(--sage2);color:#fff;font-weight:700}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.chip:hover span{border-color:var(--sage2)}
+input[type=text],input[type=number]{font:inherit;width:100%;max-width:28em;min-height:46px;padding:8px 12px;border:1.5px solid var(--hair);background:var(--bg);color:var(--ink)}
+input[type=number]{max-width:9em}
+input[type=text]:focus,input[type=number]:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--sage2)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+/* question rows */
+.qs{border-top:1px solid var(--hair)}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair);margin:0}
+.qr .ql{font-size:16px;font-weight:700}
+.qr .qt{grid-column:1}
+.qr .qt p{font-size:14px;color:var(--mut);margin:4px 0 0}
+.qr .crit{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--sage2);padding:1px 6px;margin-left:6px;vertical-align:2px;color:var(--acc)}
+.seg{display:flex;gap:0}
+.seg .chip span{min-height:40px;padding:6px 12px;font-size:14px;margin-left:-1.5px}
+.seg .chip:first-child span{margin-left:0}
+.seg .chip input[value=n]:checked+span{background:var(--char);border-color:var(--char)}
+.seg .chip input[value=u]:checked+span{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.prog{font-size:14px;color:var(--mut)}
+.nav2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid var(--hair)}
+.nav2 .sp{margin-right:auto;color:var(--mut);font-size:15px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--ink);font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--sage2);border-color:var(--sage2);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-width:1.5px}
+.samples{margin-top:28px;border-top:2px solid var(--sage2);padding-top:18px}
+.samples h3{font-size:17px;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.sgrid button{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--hair);padding:14px 16px;display:block}
+.sgrid button:hover{background:var(--q);border-color:var(--sage2)}
+.sgrid button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sgrid b{display:block;font-size:16px}
+.sgrid span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.welcome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px}
+.agenda{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.agenda li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.agenda li b{color:var(--acc)}
+.agenda li span{color:var(--mut)}
+.licnote{margin-top:6px;font-size:15px;background:var(--q);border-left:4px solid var(--sage2);padding:10px 14px;display:none}
+.licnote.on{display:block}
+.licnote.bad{background:var(--warnbg);border-color:var(--warn)}
+/* one-page summary */
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.page{border:1px solid var(--hair);padding:34px 38px;background:var(--bg);max-width:8.5in;margin:0 auto}
+.page header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;border-top:6px solid var(--sage);padding-top:14px;margin-bottom:16px}
+.page header .k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.page header h2{font-size:26px;letter-spacing:.02em;margin-top:2px}
+.page header .who{text-align:right;font-size:13px;color:var(--mut);line-height:1.5}
+.page header .who b{color:var(--ink);font-size:15px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--tint);border-left:6px solid var(--sage2);padding:12px 16px;margin-bottom:16px}
+.verdict.mid{border-color:var(--sage)}
+.verdict.lo{border-color:var(--warn)}
+.verdict .big{font-size:42px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.verdict .big small{font-size:15px;color:var(--mut);font-weight:400}
+.verdict h3{font-size:19px}
+.verdict p{font-size:14px;margin:2px 0 0}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--sage2);margin-bottom:16px}
+.area{padding:10px 14px 8px 0;border-right:1px solid var(--hair)}
+.area+.area{padding-left:14px}
+.area:last-child{border-right:0}
+.area .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.area .h span{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.area .h b{font-size:24px;font-variant-numeric:tabular-nums}
+.area i{display:block;height:7px;background:var(--hair);margin:6px 0 6px;position:relative}
+.area i s{position:absolute;inset:0 auto 0 0;background:var(--sage2)}
+.area i s.lo{background:var(--char)}
+.area p{font-size:13px;color:var(--mut);margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 26px;margin-bottom:14px}
+.blk h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding-bottom:4px}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{font-size:14px;line-height:1.4;padding:5px 0 5px 14px;position:relative}
+.blk li:before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--sage2)}
+.blk li.x:before{background:var(--warn)}
+.blk li b{font-weight:700}
+.blk li span{color:var(--mut)}
+.blk .none{font-size:14px;color:var(--mut)}
+.lic dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px;line-height:1.4}
+.lic dt{color:var(--mut)}
+.lic dd{margin:0}
+.lic .note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair);margin-bottom:12px}
+.road>div{padding:10px 14px 4px 0}
+.road>div+div{padding-left:14px;border-left:1px solid var(--hair)}
+.road .h{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.road h3{font-size:16px;margin:2px 0 6px}
+.road ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.4}
+.road li{margin-bottom:5px}
+.page .fine{font-size:11.5px;color:var(--mut);border-top:1px solid var(--hair);padding-top:8px;margin:0;line-height:1.45}
+.detail{margin-top:34px;border-top:2px solid var(--sage2);padding-top:16px}
+.detail h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.detail table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.detail th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 8px 6px 0}
+.detail td{border-bottom:1px solid var(--hair);padding:8px 8px 8px 0;vertical-align:top}
+.detail td.a{white-space:nowrap;font-weight:700}
+.detail tr.grp td{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);padding-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+/* about */
+.about{background:var(--char);color:#fff}
+.about h2{font-size:clamp(26px,3vw,34px);margin-bottom:20px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px}
+.ag div{border-top:1px solid var(--sage);padding-top:12px}
+.ag h3{font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:#e3ead8}
+.ag p,.ag li{font-size:16px;color:#f0f0f0}
+.ag ul{margin:0;padding-left:18px}
+.ag li{margin-bottom:4px}
+.about a{color:#fff}
+.about .btn{border-color:#fff;color:#fff}
+.about .btn:hover{background:var(--sage2);border-color:var(--sage2)}
+.foot{font-size:14px;color:var(--mut);padding:20px max(5vw,16px);border-top:1px solid var(--hair)}
+/* pilot review specifics */
+select{font:inherit;min-height:46px;padding:8px 10px;border:1.5px solid var(--hair);background:var(--bg);color:var(--ink);width:100%;max-width:28em}
+select:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--sage2)}
+.pcard{border:1.5px solid var(--hair);border-top:4px solid var(--sage2);padding:16px 18px 6px;margin-bottom:16px}
+.pcard .top{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1.25fr) auto;gap:10px 14px;align-items:end;margin-bottom:12px}
+.pcard .num{font-size:22px;font-weight:700;color:var(--acc);padding-bottom:8px}
+.pcard label.f{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin-bottom:4px}
+.pcard input[type=text],.pcard input[type=number]{max-width:none}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;margin-bottom:12px}
+.pgrid small{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.35}
+.pcard .hs{display:flex;gap:10px;align-items:center;font-size:15px;margin:0 0 12px}
+.pcard .hs input{width:20px;height:20px;accent-color:var(--sage2)}
+.pcard .live{font-size:14px;color:var(--mut);border-top:1px solid var(--hair);padding:8px 0;display:flex;flex-wrap:wrap;gap:4px 22px}
+.pcard .live b{color:var(--ink);font-variant-numeric:tabular-nums}
+.rm{all:unset;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline;padding:12px 0}
+.rm:hover{color:var(--ink)}
+.rm:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--hair);margin-bottom:22px}
+.dims .d{padding:12px 0;border-bottom:1px solid var(--hair)}
+.dims .dl{font-size:15px;font-weight:700;margin-bottom:6px}
+.dims .dl i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--sage2);color:var(--acc);padding:0 5px;margin-left:6px;vertical-align:1px}
+.seg input[value=w]:checked+span{background:var(--char);border-color:var(--char)}
+.seg input[value=n]:checked+span{background:var(--char);border-color:var(--char)}
+.seg input[value=u]:checked+span,.seg input[value=a]:checked+span{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.sch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:6px 0 8px}
+.sch h3{font-size:19px}
+.sch span{font-size:14px;color:var(--mut)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;font-size:14.5px;margin-bottom:26px;background:var(--tint);padding:14px 18px}
+.legend b{display:block;font-size:14px}
+.legend span{color:var(--mut)}
+.asm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 28px}
+.asm fieldset{margin-bottom:20px}
+.asm input[type=number]{max-width:10em}
+.tiers{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 10px}
+.tiers th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:6px 10px 6px 0}
+.tiers td{border-bottom:1px solid var(--hair);padding:8px 10px 8px 0}
+.tiers input[type=number]{max-width:8em;min-height:40px}
+/* summary */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--sage2);margin-bottom:14px}
+.kpis>div{padding:10px 14px 8px 0;border-right:1px solid var(--hair)}
+.kpis>div+div{padding-left:14px}
+.kpis>div:last-child{border-right:0}
+.kpis span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.kpis b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpis p{font-size:12.5px;color:var(--mut);margin:0}
+.mapw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px 24px;margin-bottom:10px;align-items:start}
+.vlist li{padding-top:4px;padding-bottom:4px}.vlist li:before{display:none}.vlist li{padding-left:0}
+.ptab{margin-bottom:16px}.ptab td.ns{color:var(--mut);font-size:12.5px}
+.mapw svg{width:100%;height:auto;display:block}
+.mapw svg text{font-family:Arimo,Arial,sans-serif;fill:var(--ink)}
+.mapw svg .ax{stroke:var(--hair)}
+.mapw svg .gl{stroke:var(--mut);stroke-dasharray:4 4}
+.mapw svg .ql{font-size:11px;font-weight:700;letter-spacing:.08em;fill:var(--mut)}
+.mapw svg .tl{font-size:11px;fill:var(--mut)}
+.mapw svg .v-scale{fill:var(--sage2)}
+.mapw svg .v-fix{fill:var(--warn)}
+.mapw svg .v-prove{fill:var(--bg);stroke:var(--sage2);stroke-width:2.5}
+.mapw svg .v-stop{fill:var(--char)}
+.mapw svg .pn{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.mapw svg .pn.dk{fill:var(--ink)}
+.vk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:4px}
+.vk i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ptab{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.35}
+.ptab th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--hair);padding:4px 8px 4px 0;font-weight:700}
+.ptab td{border-bottom:1px solid var(--hair);padding:6px 8px 6px 0;vertical-align:top}
+.ptab td.n{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.ptab th.n{text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;white-space:nowrap;color:#fff}
+.tag.v-scale{background:var(--sage2)}
+.tag.v-fix{background:var(--warn)}
+.tag.v-prove{background:var(--bg);color:var(--acc);border:1.5px solid var(--sage2);padding:1px 6px}
+.tag.v-stop{background:var(--char)}
+.split{display:flex;height:12px;margin:6px 0 6px}
+.split s{display:block;height:100%}
+.split .s1{background:var(--sage2)}.split .s2{background:var(--sage)}.split .s3{background:var(--char)}
+.sl{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--mut)}
+.sl i{display:inline-block;width:9px;height:9px;margin-right:5px}
+@media(max-width:860px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dims,.legend,.asm,.mapw{grid-template-columns:minmax(0,1fr)}.pcard .top{grid-template-columns:2.2em minmax(0,1fr)}.pcard .top>div:nth-child(3),.pcard .top>button{grid-column:2}.page{padding:22px 18px}.ph,.welcome,.two,.cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis>div:nth-child(2){border-right:0}.kpis>div:nth-child(3){padding-left:0}}
+@media(max-width:640px){body{font-size:16px}.pgrid{grid-template-columns:minmax(0,1fr)}.steps button{font-size:0;padding-right:4px}.steps button b{font-size:12px;letter-spacing:.04em}.ag,.road{grid-template-columns:minmax(0,1fr)}.road>div+div{padding-left:0;border-left:0;border-top:1px solid var(--hair)}.page header{grid-template-columns:minmax(0,1fr)}.page header .who{text-align:left}.seg .chip span{padding:6px 9px}nav .wrap{gap:4px 16px}nav .me{font-size:16px}nav a.l{font-size:14px}nav a.l:first-of-type{display:none}.ptab .hm{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.panel.on{animation:none}}
+@page{size:letter;margin:.45in}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:12px;background:#fff;color:#111}
+  nav,.hero,.steps,.acts,.about,.foot,.detail,.toast{display:none!important}
+  .band{padding:0!important}
+  .panel{display:none!important}
+  #p4{display:block!important;animation:none}
+  .page{border:0;padding:0;max-width:none}
+  .kpis,.mapw,.cols,.road{break-inside:avoid}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .kpis>div{border-right:1px solid var(--hair)!important;padding-left:14px!important}
+  .kpis>div:first-child{padding-left:0!important}
+  .mapw{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}.mapw svg{max-height:2.6in}.ptab{margin-bottom:10px}.ptab td{padding:4px 8px 4px 0}.ptab td.ns{font-size:11px}.vlist li{font-size:12px!important;padding:2px 0!important}
+  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
+  .road{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .road>div+div{padding-left:14px!important;border-left:1px solid var(--hair)!important;border-top:0!important}
+  .road ul{font-size:12px}.road li{margin-bottom:3px}.blk li{font-size:12.5px}
+  .ptab{font-size:11.5px}.ptab .hm{display:table-cell!important}
+  .page header{grid-template-columns:minmax(0,1fr) auto!important;margin-bottom:10px}.page header .who{text-align:right!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.blk li span.tag{color:#fff}.blk li span.tag.v-prove{color:var(--acc)}
+@media print{.mapw svg{max-height:2.3in}.blk li{padding-top:3px!important;padding-bottom:3px!important}.cols{margin-bottom:8px}.kpis b{font-size:22px}.page .fine{font-size:10.5px}}
+@media print{.page{zoom:.8}.vlist li>span:not(.tag){display:none}.vlist li:last-child{display:none}.vlist li br{display:none}}
+.dims .seg{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="me" href="../../">Darin Hendrix</a>
+  <a class="l" href="#tool">Review</a>
+  <a class="l" href="#about">About this demo</a>
+  <a class="l" href="guide.html">Field guide</a>
+  <a class="l" href="../../#contact">Contact</a>
+</div></nav>
+<header class="band hero"><div class="wrap">
+  <div class="kick">Portfolio demo</div>
+  <h1>AI pilot-to-production review</h1>
+  <p class="lede">Most organizations have a stack of AI pilots and very little in production. List yours, rate each on value evidence and the foundations it needs to run safely, and get a one-page portfolio review: which pilots to scale, fix, prove or stop, what each costs at production scale, and a 90-day plan.</p>
+  <div class="meta"><span><b>About 10 minutes</b> for three to five pilots</span><span><b>Up to 8 pilots</b>, one printable page</span><span>Runs in your browser; <b>nothing is sent anywhere</b></span><span><a href="guide.html"><b>Field guide</b></a>: what each input means</span></div>
+</div></header>
+<main class="band" id="tool" style="padding-top:8px"><div class="wrap">
+  <div class="steps" role="tablist" aria-label="Review steps" id="steps"></div>
+
+  <!-- 0 start -->
+  <section class="panel" id="p0" aria-labelledby="h0">
+    <div class="welcome">
+      <div>
+        <div class="ph" style="grid-template-columns:1fr;margin-bottom:16px"><div><div class="n">BEFORE WE START</div><h2 id="h0">Fifteen pilots, nothing in production</h2></div></div>
+        <p>Pilots rarely stall because the model is not good enough. They stall because nobody measured the value, the data is not ready, security has not signed off, nobody owns the thing once it is live, or the run cost at full scale was never worked out.</p>
+        <p>This review asks those questions for each pilot and puts the answers side by side. It is the conversation I have with clients who already bought the tools and now need to decide what earns more investment. Answer from what you know today. "Unknown" is a fine answer: it goes on the list to verify.</p>
+        <fieldset style="margin-top:18px">
+          <legend><label for="org">Organization (optional)</label></legend>
+          <p class="hint">Used only to label your review. Stays in this browser tab.</p>
+          <input type="text" id="org" maxlength="60" placeholder="For example: Prairie State Mutual" autocomplete="off">
+        </fieldset>
+        <fieldset>
+          <legend><label for="by">Prepared by (optional)</label></legend>
+          <input type="text" id="by" maxlength="60" placeholder="Your name and company" autocomplete="off">
+        </fieldset>
+        <div class="nav2" style="border-top:0;padding-top:0;margin-top:6px"><button class="btn p" data-go="1">Start the review</button></div>
+      </div>
+      <div>
+        <ol class="agenda" aria-label="Agenda">
+          <li><b>1</b><div>Pilots<br><span>What each one does, its volume at production scale and the time it saves</span></div></li>
+          <li><b>2</b><div>Scorecard<br><span>Value evidence, data, security, oversight, ownership and cost visibility</span></div></li>
+          <li><b>3</b><div>Assumptions<br><span>Labor rate, model prices and support cost, all editable</span></div></li>
+          <li><b>4</b><div>Portfolio review<br><span>Scale, fix, prove or stop, run cost at scale and a 90-day plan</span></div></li>
+        </ol>
+        <div class="samples">
+          <h3>Short on time? Load a sample</h3>
+          <p class="hint" style="margin:0">Fictional organizations, built to show how different answers change the result.</p>
+          <div class="sgrid" id="samples"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 pilots -->
+  <section class="panel" id="p1" aria-labelledby="h1">
+    <div class="ph">
+      <div><div class="n">STEP 1 OF 3</div><h2 id="h1">The pilots</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>Where is AI in use today, and what would it look like if it ran for everyone it was meant for?</q><p>Size each pilot at full production scale, not at pilot size. Run cost and value both grow with volume, and the support people around it are often the biggest cost.</p></div>
+    </div>
+    <div id="plist"></div>
+    <div class="acts" style="margin-top:4px"><button class="btn" id="add">Add a pilot</button></div>
+    <div class="nav2"><span class="sp prog" id="pr1"></span><button class="btn" data-go="0">Back</button><button class="btn p" data-go="2">Next: scorecard</button></div>
+  </section>
+
+  <!-- 2 scorecard -->
+  <section class="panel" id="p2" aria-labelledby="h2">
+    <div class="ph">
+      <div><div class="n">STEP 2 OF 3</div><h2 id="h2">Scorecard</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>Which of these pilots could you defend to the board today, with a number?</q><p>Each dimension maps to a function of the NIST AI Risk Management Framework (Govern, Map, Measure, Manage), so the gaps translate directly into a governance plan.</p></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="sclist"></div>
+    <div class="nav2"><span class="sp prog" id="pr2"></span><button class="btn" data-go="1">Back</button><button class="btn p" data-go="3">Next: assumptions</button></div>
+  </section>
+
+  <!-- 3 assumptions -->
+  <section class="panel" id="p3" aria-labelledby="h3">
+    <div class="ph">
+      <div><div class="n">STEP 3 OF 3</div><h2 id="h3">Assumptions</h2></div>
+      <div class="fac"><div class="t">Facilitator prompt</div><q>When an hour is saved, how much of it turns into something the business can count?</q><p>The defaults are deliberately conservative. Half of saved time counted as value is a common planning figure; change it if you have better data.</p></div>
+    </div>
+    <div class="asm">
+      <fieldset><legend><label for="rate">Loaded labor cost, $ per hour</label></legend><p class="hint">Salary plus benefits and overhead for the people whose time is saved.</p><input type="number" id="rate" min="1" max="1000" step="1"></fieldset>
+      <fieldset><legend><label for="real">Share of saved time that becomes value, %</label></legend><p class="hint">Saved minutes are not all redeployed. 40 to 60% is a common planning range.</p><input type="number" id="real" min="0" max="100" step="5"></fieldset>
+      <fieldset><legend><label for="fte">Support staff cost, $ per FTE per year</label></legend><p class="hint">Loaded cost of the engineers and analysts who run each solution.</p><input type="number" id="fte" min="0" max="1000000" step="1000"></fieldset>
+      <fieldset><legend><label for="ovh">Usage overhead, %</label></legend><p class="hint">Retries, tool calls, evaluation runs and guardrail checks on top of the core tokens.</p><input type="number" id="ovh" min="0" max="300" step="5"></fieldset>
+      <fieldset><legend><label for="seat">Default seat price, $ per user per month</label></legend><p class="hint">Starting value for new seat-based pilots. Each pilot can override it.</p><input type="number" id="seat" min="0" max="1000" step="1"></fieldset>
+    </div>
+    <h3 style="margin:6px 0 2px">Model price tiers, $ per million tokens</h3>
+    <p class="hint">US list prices for standard API use, checked December 2026. See "About this demo" for sources.</p>
+    <table class="tiers"><thead><tr><th>Tier</th><th>Input</th><th>Output</th><th class="hm">Typical use</th></tr></thead><tbody id="tiers"></tbody></table>
+    <div class="nav2"><span class="sp"></span><button class="btn" data-go="2">Back</button><button class="btn p" data-go="4">See the review</button></div>
+  </section>
+
+  <!-- 4 summary -->
+  <section class="panel" id="p4" aria-labelledby="sumh">
+    <div class="acts"><button class="btn p" id="print">Print or save as PDF</button><button class="btn" data-go="1">Edit pilots</button><button class="btn" data-go="2">Edit scorecard</button><button class="btn" id="reset">Start over</button></div>
+    <article class="page" id="page"></article>
+    <div class="detail">
+      <h2>Cost and value detail</h2>
+      <p class="hint">Monthly figures at production scale, per pilot. Not included in the printed page.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Pilot</th><th>Model usage</th><th>Seats</th><th>Platform</th><th>Support people</th><th>Total cost</th><th>Value</th><th>Value ÷ cost</th></tr></thead><tbody id="dt"></tbody></table></div>
+    </div>
+  </section>
+</div></main>
+
+<section class="band about" id="about"><div class="wrap">
+  <h2>About this demo</h2>
+  <div class="ag">
+    <div><h3>The problem</h3><p>Boards asked for AI, so teams bought licenses and started pilots. A year later many organizations have a dozen experiments, rising spend and little in production. The blockers are rarely the model. They are missing baselines, untrusted data, broad access, no owner and run costs nobody modeled.</p></div>
+    <div><h3>What I built</h3><p>A self-guided version of the portfolio review I run with clients who already have AI in flight. It sizes each pilot at production scale, scores six foundations, sorts the portfolio into scale, fix, prove or stop, and turns the gaps into a 90-day plan with the controls to add.</p></div>
+    <div><h3>How the scoring works</h3><ul>
+      <li><b>Readiness:</b> data 25%, security 25%, oversight 20%, ownership 15%, cost visibility 15%. Strong 100, Partial 50, Unknown 25, Weak 0.</li>
+      <li><b>Value ÷ cost:</b> monthly value at production scale divided by full monthly run cost, including support people.</li>
+      <li><b>Verdict:</b> under 1.2× is stop or redesign. A blocker or readiness under 60 is fix foundations. Anecdotal or no value evidence is prove value. Otherwise 70 and up is scale.</li>
+      <li><b>Blockers:</b> weak data on any pilot; weak security or oversight on a pilot marked high-stakes.</li>
+    </ul></div>
+    <div><h3>Prices, checked December 2026</h3><p>Model tiers use US list prices for standard API use per million input and output tokens: small models about $0.05 to $0.10 and $0.25 to $0.50, mid-tier models $1 to $2 and $5 to $10, frontier models $4 to $8 and $20 to $40, from <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic</a> and <a href="https://developers.openai.com/api/docs/pricing">OpenAI</a> pricing pages. The $30 seat default matches the Microsoft 365 Copilot list price. Prices change often; every figure is editable.</p></div>
+    <div><h3>Built with AI tools</h3><p>I designed the scorecard, verdict rules and cost model, and built the page with Claude as a coding partner. It is a single static page: no back end, no API keys, no tracking, and nothing you type leaves your browser.</p></div>
+    <div><h3>What production would need</h3><ul>
+      <li>Usage and spend pulled from cloud billing and AI gateway logs, tagged per use case, instead of estimates.</li>
+      <li>Value baselines from the systems where the work happens (ticketing, claims, ERP) and a control group.</li>
+      <li>An AI inventory feed, including shadow AI found by discovery tools, and saved reviews to track progress.</li>
+      <li>Calibration of weights against real outcomes, plus accessibility and security review.</li>
+    </ul></div>
+  </div>
+  <div class="acts" style="margin-top:28px"><a class="btn" href="../../">Back to Darin's site</a><a class="btn" href="guide.html">Read the field guide</a><a class="btn" href="../ai-use-case-discovery/">Try the AI use-case workshop</a><a class="btn" href="../copilot-readiness/">Try the Copilot readiness check</a></div>
+</div></section>
+<div class="foot"><div class="wrap">Demo for illustration only. Sample organizations are fictional. Not affiliated with or endorsed by any vendor; product names belong to their owners. Prices are US list as checked in December 2026 and change often.</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fm=n=>"$"+Math.round(n).toLocaleString("en-US");
+const fk=n=>Math.abs(n)>=1e6?"$"+(n/1e6).toFixed(n>=1e7?1:2)+"M":Math.abs(n)>=1e4?"$"+Math.round(n/1e3)+"K":fm(n);
+const fx=n=>(n>=10?Math.round(n):n.toFixed(1))+"×";
+const num=(v,d)=>{const x=parseFloat(v);return isFinite(x)&&x>=0?x:d};
+
+/* pilot types */
+const TYPES={
+ seats:{t:"Assistant or coding seats (per-user licenses)",unit:"Users at production scale",seats:1,vol:500,mins:60,minsL:"Minutes saved per user per week",plat:0,fte:.25,hs:0},
+ rag:{t:"Knowledge assistant (answers from company content)",unit:"Questions per month",vol:20000,tier:"mid",tin:6000,tout:600,mins:4,minsL:"Minutes saved per question",plat:2500,fte:.5,hs:0},
+ doc:{t:"Document processing (extract, summarize, draft)",unit:"Documents per month",vol:8000,tier:"mid",tin:12000,tout:1500,mins:12,minsL:"Minutes saved per document",plat:1500,fte:.5,hs:0},
+ agent:{t:"Workflow agent (takes actions across systems)",unit:"Tasks per month",vol:5000,tier:"mid",tin:40000,tout:3000,mins:20,minsL:"Minutes saved per task",plat:3000,fte:1,hs:1},
+ ops:{t:"IT operations (AIOps: triage, summarize, fix)",unit:"Incidents or alerts per month",vol:6000,tier:"mid",tin:15000,tout:1200,mins:10,minsL:"Minutes saved per incident",plat:2000,fte:.5,hs:0},
+ cust:{t:"Customer-facing assistant",unit:"Conversations per month",vol:40000,tier:"small",tin:5000,tout:500,mins:2,minsL:"Staff minutes saved per conversation",plat:4000,fte:1,hs:1}
+};
+const TIERS={small:{t:"Small, fast model",u:"Routing, classification, simple Q&A"},mid:{t:"Mid-tier model",u:"Most production assistants and agents"},frontier:{t:"Frontier model",u:"Complex reasoning, long documents"}};
+/* scorecard dimensions */
+const DIMS=[
+ {id:"val",sh:"Baseline the old process and measure against a control group.",t:"Value evidence",nist:"Measure",q:"Is the benefit measured against a baseline from the old process (Baselined), measured without one (Measured), anecdotal, or not yet known?",opts:[["m","Baselined"],["p","Measured"],["a","Anecdotal"],["n","None"]],
+  fix:"Baseline the current process (time, volume, errors) and measure the pilot group against a control group for 4 to 6 weeks."},
+ {id:"data",sh:"Give the data an owner, quality checks and classification, scoped to this use case.",t:"Data readiness",nist:"Map",w:.25,q:"Is the data it uses accurate, classified and approved for this use?",
+  fix:"Fix the source data this use case needs: an owner, quality checks, classification and retention. Scope it to this use case, not an enterprise-wide cleanup."},
+ {id:"sec",sh:"Enforce user permissions at retrieval and give agents least-privilege identities.",t:"Security and access",nist:"Manage",w:.25,q:"Does it only reach data and systems the user is entitled to, with scoped agent permissions?",
+  fix:"Enforce each user's own permissions at retrieval, give agents their own least-privilege identities, and remove broad sharing before go-live."},
+ {id:"rai",sh:"Add evaluation sets, human review for high-stakes outputs and decision logs.",t:"Oversight and testing",nist:"Govern",w:.2,q:"Are outputs tested, high-stakes actions reviewed by a person, and decisions logged?",
+  fix:"Add an evaluation set, human review for high-stakes outputs, and logging of the data, prompt and model version behind each decision."},
+ {id:"ops",sh:"Name a business owner and run team, with monitoring and an incident path.",t:"Operating owner",nist:"Govern",w:.15,q:"Is there a named business owner, a run team, monitoring and a support path?",
+  fix:"Name a business owner and a run team, monitor quality, latency and cost, and define how incidents are handled."},
+ {id:"cost",sh:"Tag spend per use case, set budgets and alerts, route simple work to smaller models.",t:"Cost visibility",nist:"Manage",w:.15,q:"Is spend tracked for this use case, with a budget and alerts?",
+  fix:"Tag spend to this use case, set a monthly budget with alerts, and route simple requests to a smaller model."}
+];
+const LVL=[["s","Strong"],["p","Partial"],["u","Unknown"],["w","Weak"]];
+const LV={s:100,p:50,u:25,w:0};
+const EV={m:100,p:60,a:25,n:0};
+const VERD={scale:{t:"Scale",c:"v-scale",d:"Value is proven and the foundations are in place."},fix:{t:"Fix foundations",c:"v-fix",d:"Worth it on paper, but a gap would hurt it at scale."},prove:{t:"Prove value",c:"v-prove",d:"Ready to run, but the benefit is not yet measured."},stop:{t:"Stop or redesign",c:"v-stop",d:"Costs about as much as it returns at full scale."}};
+const DEF={rate:75,real:50,fte:165000,ovh:25,seat:30,tiers:{small:{i:.1,o:.5},mid:{i:2,o:10},frontier:{i:4,o:20}}};
+
+let uid=0;
+function newPilot(type,o){
+  const T=TYPES[type];
+  return Object.assign({id:++uid,name:"",type,vol:T.vol,tier:T.tier||"mid",tin:T.tin||0,tout:T.tout||0,mins:T.mins,plat:T.plat,fte:T.fte,other:0,seat:S.a.seat,hs:!!T.hs,sc:{}},o||{});
+}
+
+/* fictional samples */
+function P(type,name,o,sc){return newPilot(type,Object.assign({name},o,{sc}))}
+const SAMPLES=[
+ {t:"Prairie State Mutual",d:"Insurer, six pilots. One clear winner, a promising agent held back by access, and one pilot that costs more than it returns.",by:"",
+  mk:()=>[
+   P("seats","Office assistant seats",{vol:600,mins:45,fte:.25},{val:"a",data:"p",sec:"p",rai:"p",ops:"s",cost:"p"}),
+   P("doc","Claims file summaries",{vol:9000,mins:15,plat:1500,fte:.5},{val:"m",data:"s",sec:"s",rai:"p",ops:"s",cost:"s"}),
+   P("agent","Underwriting intake agent",{vol:3000,mins:20},{val:"p",data:"p",sec:"w",rai:"u",ops:"p",cost:"u"}),
+   P("cust","Policyholder chat assistant",{vol:30000,mins:2},{val:"n",data:"p",sec:"p",rai:"w",ops:"p",cost:"p"}),
+   P("ops","IT incident summaries",{vol:2500,mins:6,plat:1000,fte:.25},{val:"a",data:"s",sec:"s",rai:"p",ops:"s",cost:"s"}),
+   P("doc","Marketing copy generator",{vol:400,tier:"frontier",tin:8000,tout:3000,mins:20,plat:2000,fte:.5},{val:"a",data:"p",sec:"p",rai:"p",ops:"p",cost:"w"})]},
+ {t:"Harbor Freightways",d:"Logistics company, four pilots. Two ready to scale, one stuck on data quality.",
+  mk:()=>[
+   P("agent","Shipment exception agent",{vol:12000,tin:30000,tout:2500,mins:12,hs:false},{val:"m",data:"p",sec:"s",rai:"s",ops:"p",cost:"p"}),
+   P("rag","Dispatcher Q&A",{vol:15000,tier:"small",tin:5000,tout:500,mins:3,plat:1500,fte:.25},{val:"a",data:"w",sec:"p",rai:"p",ops:"p",cost:"u"}),
+   P("doc","Freight invoice matching",{vol:20000,tier:"small",tin:8000,tout:800,mins:5,plat:2000,fte:.5},{val:"m",data:"s",sec:"s",rai:"p",ops:"s",cost:"s"}),
+   P("seats","Developer coding assistant",{vol:80,mins:90,fte:.1},{val:"a",data:"s",sec:"s",rai:"p",ops:"p",cost:"s"})]},
+ {t:"Lakeside Regional Health",d:"Health system, four pilots. Real value, but governance gaps hold almost everything back.",
+  mk:()=>[
+   P("doc","Clinical note drafting",{vol:25000,tier:"frontier",tin:10000,tout:1500,mins:4,plat:5000,fte:1.5,hs:true},{val:"p",data:"p",sec:"p",rai:"w",ops:"p",cost:"w"}),
+   P("agent","Prior authorization agent",{vol:4000,tin:50000,tout:4000,mins:25,plat:4000,fte:1.5},{val:"n",data:"w",sec:"u",rai:"u",ops:"w",cost:"w"}),
+   P("rag","HR policy assistant",{vol:6000,tier:"small",tin:6000,tout:500,mins:5,plat:1500,fte:.25},{val:"a",data:"p",sec:"w",rai:"p",ops:"p",cost:"p"}),
+   P("cust","Appointment chatbot",{vol:8000,tin:4000,tout:400,mins:2},{val:"n",data:"p",sec:"p",rai:"p",ops:"p",cost:"p"})]}
+];
+
+const S={step:0,a:JSON.parse(JSON.stringify(DEF)),p:[]};
+const STEPS=[["Start","Welcome"],["Pilots","What and how much"],["Scorecard","Six foundations"],["Assumptions","Rates and prices"],["Review","One page"]];
+
+/* model */
+function calc(p){
+  const A=S.a,T=TYPES[p.type],r=A.real/100*A.rate;
+  let model=0,seats=0,value;
+  if(T.seats){seats=p.vol*num(p.seat,A.seat);value=p.vol*p.mins*52/12/60*r}
+  else{const t=A.tiers[p.tier];model=p.vol*(p.tin*t.i+p.tout*t.o)/1e6*(1+A.ovh/100);value=p.vol*p.mins/60*r}
+  const people=p.fte*A.fte/12,cost=model+seats+p.plat+people;
+  value+=p.other;
+  const roi=cost>0?value/cost:0;
+  let rd=0,ans=0;DIMS.forEach(d=>{if(d.w){const v=p.sc[d.id];rd+=d.w*(v?LV[v]:0);if(v)ans++}});
+  const ev=p.sc.val?EV[p.sc.val]:0;
+  const blk=[];
+  if(p.sc.data==="w")blk.push("data");
+  if(p.hs&&p.sc.sec==="w")blk.push("sec");
+  if(p.hs&&p.sc.rai==="w")blk.push("rai");
+  let v;
+  if(roi<1.2)v="stop";else if(blk.length||rd<60)v="fix";else if(ev<50)v="prove";else if(rd>=70)v="scale";else v="fix";
+  /* gaps: weakest dims first */
+  const gaps=DIMS.filter(d=>{const x=p.sc[d.id];return d.id==="val"?(!x||EV[x]<50):(!x||LV[x]<=50)})
+    .map(d=>({d,s:d.id==="val"?(p.sc.val?EV[p.sc.val]:0):(p.sc[d.id]?LV[p.sc[d.id]]:0),b:blk.includes(d.id)}))
+    .sort((a,b)=>(b.b-a.b)||(a.s-b.s));
+  return {model,seats,plat:p.plat,people,cost,value,roi,rd:Math.round(rd),ev,blk,v,gaps,ans};
+}
+
+/* ui */
+function chip(name,val,label,checked){return `<label class="chip"><input type="radio" name="${name}" value="${val}"${checked?" checked":""}><span>${esc(label)}</span></label>`}
+function renderSteps(){
+  $("#steps").innerHTML=STEPS.map((s,i)=>`<button role="tab" aria-selected="${i===S.step}" class="${i===S.step?"on":(i<S.step?"done":"")}" data-go="${i}"><b>${i?i+". ":""}${s[0]}</b>${s[1]}</button>`).join("");
+}
+function go(n){
+  S.step=n;document.querySelectorAll(".panel").forEach((p,i)=>p.classList.toggle("on",i===n));renderSteps();
+  if(n===1)renderPilots();if(n===2)renderScore();if(n===3)renderAsm();if(n===4)renderSummary();
+  const t=$("#tool");if(t.getBoundingClientRect().top<0)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+const pname=(p,i)=>p.name.trim()||("Pilot "+(i+1));
+function numF(id,label,val,step,hint,min){return `<div><label class="f" for="${id}">${esc(label)}</label><input type="number" id="${id}" value="${val}" min="${min||0}" step="${step}">${hint?`<small>${esc(hint)}</small>`:""}</div>`}
+function renderPilots(){
+  $("#plist").innerHTML=S.p.map((p,i)=>{
+    const T=TYPES[p.type],k="p"+p.id;
+    const usage=T.seats
+      ? numF(k+"_vol",T.unit,p.vol,10)+numF(k+"_seat","Price per seat, $ per month",p.seat,1,"Set to 0 if seats are already paid for elsewhere.")+numF(k+"_mins",T.minsL,p.mins,5)
+      : numF(k+"_vol",T.unit,p.vol,100)+`<div><label class="f" for="${k}_tier">Model tier</label><select id="${k}_tier">${Object.keys(TIERS).map(t=>`<option value="${t}"${p.tier===t?" selected":""}>${esc(TIERS[t].t)}</option>`).join("")}</select></div>`
+        +numF(k+"_tin","Input tokens per run",p.tin,500,"Prompt, retrieved content and tool results.")+numF(k+"_tout","Output tokens per run",p.tout,100)+numF(k+"_mins",T.minsL,p.mins,1);
+    return `<div class="pcard" data-p="${p.id}">
+      <div class="top"><div class="num">${i+1}</div>
+        <div><label class="f" for="${k}_name">Pilot name</label><input type="text" id="${k}_name" maxlength="50" value="${esc(p.name)}" placeholder="For example: claims file summaries"></div>
+        <div><label class="f" for="${k}_type">Type</label><select id="${k}_type">${Object.keys(TYPES).map(t=>`<option value="${t}"${p.type===t?" selected":""}>${esc(TYPES[t].t)}</option>`).join("")}</select></div>
+        ${S.p.length>1?`<button class="rm" data-rm="${p.id}">Remove</button>`:"<span></span>"}</div>
+      <div class="pgrid">${usage}${numF(k+"_plat","Platform and hosting, $ per month",p.plat,100,"Search index, gateway, monitoring, licenses.")}${numF(k+"_fte","Support effort, FTE",p.fte,.05,"People who run and improve it.")}${numF(k+"_other","Other value, $ per month",p.other,100,"Revenue, avoided cost or risk reduction you can defend.")}</div>
+      <label class="hs"><input type="checkbox" id="${k}_hs"${p.hs?" checked":""}> High-stakes: touches customers, patients or regulated decisions, or acts without a person approving</label>
+      <div class="live" id="${k}_live"></div>
+    </div>`}).join("");
+  S.p.forEach(updLive);
+  $("#add").style.display=S.p.length>=8?"none":"";
+  $("#pr1").textContent=S.p.length+" of 8 pilots";
+}
+function updLive(p){
+  const c=calc(p),el=$("#p"+p.id+"_live");if(!el)return;
+  el.innerHTML=`<span>Run cost <b>${fm(c.cost)}</b>/mo</span><span>Value <b>${fm(c.value)}</b>/mo</span><span>Value ÷ cost <b>${fx(c.roi)}</b></span>`;
+}
+function renderScore(){
+  $("#legend").innerHTML=DIMS.map(d=>`<div><b>${esc(d.t)} <span>· ${d.nist}</span></b><span>${esc(d.q)}</span></div>`).join("");
+  $("#sclist").innerHTML=S.p.map((p,i)=>`<div class="sch"><h3>${i+1}. ${esc(pname(p,i))}</h3><span>${esc(TYPES[p.type].t)}${p.hs?" · high-stakes":""}</span></div>
+    <div class="dims">${DIMS.map(d=>`<div class="d" role="radiogroup" aria-label="${esc(pname(p,i)+": "+d.t)}"><div class="dl">${esc(d.t)}<i>${d.nist}</i></div><div class="seg">${(d.opts||LVL).map(([v,l])=>chip("s"+p.id+"_"+d.id,v,l,p.sc[d.id]===v)).join("")}</div></div>`).join("")}</div>`).join("");
+  scProg();
+}
+function scProg(){
+  const tot=S.p.length*DIMS.length;let n=0;S.p.forEach(p=>DIMS.forEach(d=>{if(p.sc[d.id])n++}));
+  $("#pr2").textContent=n+" of "+tot+" rated"+(n<tot?" · unrated counts as weak":"");
+}
+function renderAsm(){
+  const A=S.a;["rate","real","fte","ovh","seat"].forEach(k=>$("#"+k).value=A[k]);
+  $("#tiers").innerHTML=Object.keys(TIERS).map(t=>`<tr><td><b>${esc(TIERS[t].t)}</b></td><td><input type="number" id="t_${t}_i" value="${A.tiers[t].i}" min="0" step="0.05" aria-label="${esc(TIERS[t].t)} input price"></td><td><input type="number" id="t_${t}_o" value="${A.tiers[t].o}" min="0" step="0.05" aria-label="${esc(TIERS[t].t)} output price"></td><td class="hm">${esc(TIERS[t].u)}</td></tr>`).join("");
+}
+
+/* summary */
+function chart(rows){
+  const W=560,H=320,L=44,R=14,T=26,B=40,pw=W-L-R,ph=H-T-B;
+  const maxR=Math.max(...rows.map(r=>r.c.roi),2);
+  let ymax=8;while(ymax<maxR&&ymax<32)ymax*=2;const ymin=.25,lg=Math.log2;
+  const X=v=>L+v/100*pw,Y=v=>T+ph-(lg(Math.min(Math.max(v,ymin),ymax))-lg(ymin))/(lg(ymax)-lg(ymin))*ph;
+  const maxC=Math.max(...rows.map(r=>r.c.cost),1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pilot map: readiness against value divided by cost">`;
+  s+=`<rect x="${L}" y="${Y(1.2)}" width="${pw}" height="${T+ph-Y(1.2)}" style="fill:var(--tint)"/><rect x="${X(70)}" y="${T}" width="${L+pw-X(70)}" height="${Y(1.2)-T}" style="fill:var(--q)"/><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="none" class="ax"/>`;
+  for(let y=ymin;y<=ymax;y*=2)s+=`<text class="tl" x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y<1?y:y}×</text>`;
+  [0,25,50,75,100].forEach(x=>s+=`<text class="tl" x="${X(x)}" y="${T+ph+15}" text-anchor="middle">${x}</text>`);
+  s+=`<line class="gl" x1="${L}" x2="${L+pw}" y1="${Y(1.2)}" y2="${Y(1.2)}"/><line class="gl" x1="${X(70)}" x2="${X(70)}" y1="${T}" y2="${Y(1.2)}"/>`;
+  s+=`<text class="ql" x="${X(70)-6}" y="${T-8}" text-anchor="end">← FIX FOUNDATIONS OR PROVE VALUE</text><text class="ql" x="${X(70)+6}" y="${T-8}">SCALE →</text><text class="ql" x="${L+pw-6}" y="${T+ph-6}" text-anchor="end">STOP OR REDESIGN · UNDER 1.2×</text>`;
+  s+=`<text class="tl" x="${L+pw/2}" y="${H-6}" text-anchor="middle">Readiness score →</text><text class="tl" transform="translate(11 ${T+ph/2}) rotate(-90)" text-anchor="middle">Value ÷ cost (log scale) →</text>`;
+  const pts=rows.map(r=>({r,x:X(r.c.rd),y:Y(r.c.roi),rad:9+13*Math.sqrt(r.c.cost/maxC)}));
+  pts.forEach((p,i)=>{for(let j=0;j<i;j++){const q=pts[j];if(Math.hypot(p.x-q.x,p.y-q.y)<p.rad+q.rad-4){p.x+=(p.rad+q.rad)*.7}}p.x=Math.min(Math.max(p.x,L+p.rad),L+pw-p.rad);p.y=Math.min(Math.max(p.y,T+p.rad),T+ph-p.rad)});
+  pts.sort((a,b)=>b.rad-a.rad).forEach(p=>{const v=VERD[p.r.c.v];s+=`<g><title>${esc(p.r.n)}: readiness ${p.r.c.rd}, ${fx(p.r.c.roi)}, ${fm(p.r.c.cost)}/mo</title><circle cx="${p.x}" cy="${p.y}" r="${p.rad}" class="${v.c}"/><text class="pn${p.r.c.v==="prove"?" dk":""}" x="${p.x}" y="${p.y}">${p.r.i+1}</text></g>`});
+  return s+"</svg>";
+}
+function renderSummary(){
+  const org=$("#org").value.trim()||"Your organization",by=$("#by").value.trim();
+  const rows=S.p.map((p,i)=>({p,i,n:pname(p,i),c:calc(p)}));
+  const tot=rows.reduce((a,r)=>({cost:a.cost+r.c.cost,value:a.value+r.c.value,model:a.model+r.c.model+r.c.seats,plat:a.plat+r.c.plat,people:a.people+r.c.people}),{cost:0,value:0,model:0,plat:0,people:0});
+  const by_v=k=>rows.filter(r=>r.c.v===k);
+  const sc=by_v("scale"),fx_=by_v("fix"),pv=by_v("prove"),st=by_v("stop");
+  const today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  /* portfolio controls */
+  const ctl=DIMS.map(d=>({d,list:rows.filter(r=>r.c.gaps.some(g=>g.d.id===d.id)),b:rows.filter(r=>r.c.blk.includes(d.id)).length})).filter(x=>x.list.length).sort((a,b)=>(b.b-a.b)||(b.list.length-a.list.length));
+  const names=a=>a.map(r=>r.n).join(", ");
+  const pct=x=>tot.cost?Math.round(x/tot.cost*100):0;
+    const nextStep=r=>{const v=r.c.v;if(v==="scale")return "Scale with a budget, alerts and monthly value tracking.";if(v==="stop")return (r.c.model+r.c.seats)>r.c.cost/2?"Stop, or redesign on a smaller model with fewer tokens per run.":"Stop, or redesign on a shared platform with less support effort.";const g=v==="prove"?DIMS[0]:(r.c.gaps.find(x=>x.d.id!=="val")||{}).d;return g?g.fix.split(". ")[0].replace(/\.$/,"")+".":"Close the open items."};
+  const ord={scale:0,prove:1,fix:2,stop:3};
+  const sorted=rows.slice().sort((a,b)=>ord[a.c.v]-ord[b.c.v]||b.c.roi-a.c.roi);
+  const plan1=[],plan2=[],plan3=[];
+  if(st.length)plan1.push(`<b>Stop or redesign:</b> ${esc(names(st))}. Reinvest the ${fk(st.reduce((a,r)=>a+r.c.cost,0))}/mo it would cost at scale.`);
+  if(pv.length)plan1.push(`<b>Baseline and measure:</b> ${esc(names(pv))}. Four to six weeks against a control group.`);
+  plan1.push("Inventory every AI tool and agent in use, including unsanctioned ones, and publish an acceptable-use policy.");
+  if(ctl.find(x=>x.d.id==="cost"))plan1.push("Tag AI spend by use case so every pilot has a cost per month and per run.");
+  fx_.forEach(r=>{const g=r.c.gaps.filter(g=>g.d.id!=="val").slice(0,2).map(g=>g.d.t.toLowerCase());plan2.push(`<b>${esc(r.n)}:</b> ${g.length?"close "+esc(g.join(" and ")):"close the open items"}${r.c.blk.length?" (blocker)":""}.`)});
+  if(!fx_.length)plan2.push("No pilots need foundation work. Use the time to line up the next use cases behind the ones that scale.");
+  if(ctl.find(x=>x.d.id==="rai"))plan2.push("Stand up evaluation sets and human-review gates for high-stakes outputs.");
+  if(sc.length)plan3.push(`<b>Scale:</b> ${esc(names(sc))}, with budgets, alerts and a named owner for each.`);
+  else plan3.push("Scale the first pilot that clears its gaps, with a budget, alerts and a named owner.");
+  plan3.push("Move pilots that were fixed or proven through the same review before they scale.");
+  plan3.push("Run a monthly portfolio review: value per use case, cost per run, incidents and new requests.");
+  $("#page").innerHTML=`
+  <header><div><div class="k">AI pilot portfolio review</div><h2 id="sumh">${esc(org)}</h2></div><div class="who">${by?`<b>${esc(by)}</b><br>`:""}${today}<br>${rows.length} pilot${rows.length>1?"s":""} reviewed</div></header>
+  <div class="kpis">
+    <div><span>Ready to scale</span><b>${sc.length} of ${rows.length}</b><p>${fx_.length} to fix, ${pv.length} to prove, ${st.length} to stop</p></div>
+    <div><span>Run cost at scale</span><b>${fk(tot.cost)}</b><p>per month, all pilots</p></div>
+    <div><span>Value at scale</span><b>${fk(tot.value)}</b><p>per month, at ${S.a.real}% of saved time</p></div>
+    <div><span>Portfolio value ÷ cost</span><b>${tot.cost?fx(tot.value/tot.cost):"–"}</b><p>${sc.length?"scale-ready alone: "+fx(sc.reduce((a,r)=>a+r.c.value,0)/Math.max(1,sc.reduce((a,r)=>a+r.c.cost,0))):"none ready to scale yet"}</p></div>
+  </div>
+  <div class="mapw"><div>${chart(rows)}</div>
+    <div class="blk"><h4>Reading the map</h4><ul class="vlist">${Object.keys(VERD).map(k=>`<li><span class="tag ${VERD[k].c}">${VERD[k].t}</span> <b>${by_v(k).length}</b><br><span>${VERD[k].d}</span></li>`).join("")}<li><span>Circle size shows run cost at scale. Readiness weighs data, security, oversight, ownership and cost visibility.</span></li></ul></div>
+  </div>
+  <table class="ptab"><thead><tr><th>#</th><th>Pilot</th><th>Verdict</th><th class="n hm">Ready</th><th class="n">Value ÷ cost</th><th class="n hm">Cost/mo</th><th class="hm">Next step</th></tr></thead><tbody>${sorted.map(r=>`<tr><td><b>${r.i+1}</b></td><td>${esc(r.n)}</td><td><span class="tag ${VERD[r.c.v].c}">${VERD[r.c.v].t}</span></td><td class="n hm">${r.c.rd}</td><td class="n">${fx(r.c.roi)}</td><td class="n hm">${fk(r.c.cost)}</td><td class="hm ns">${esc(nextStep(r))}</td></tr>`).join("")}</tbody></table>
+  <div class="cols">
+    <div class="blk"><h4>Controls to add across the portfolio</h4>${ctl.length?`<ul>${ctl.slice(0,4).map(x=>`<li class="${x.b?"x":""}"><b>${esc(x.d.t)}</b> <span>· ${x.list.length} pilot${x.list.length>1?"s":""}${x.b?`, ${x.b} blocker${x.b>1?"s":""}`:""} · NIST ${x.d.nist}</span><br>${esc(x.d.sh)}</li>`).join("")}</ul>`:`<p class="none">No portfolio-wide gaps. Keep the monthly review going.</p>`}</div>
+    <div class="blk"><h4>Where the run cost goes</h4>
+      <div class="split" aria-hidden="true"><s class="s1" style="width:${pct(tot.model)}%"></s><s class="s2" style="width:${pct(tot.plat)}%"></s><s class="s3" style="width:${pct(tot.people)}%"></s></div>
+      <div class="sl"><span><i style="background:var(--sage2)"></i>Models and seats ${pct(tot.model)}%</span><span><i style="background:var(--sage)"></i>Platform ${pct(tot.plat)}%</span><span><i style="background:var(--char)"></i>Support people ${pct(tot.people)}%</span></div>
+      <ul style="margin-top:8px">${tot.people>tot.model?`<li>People and platform cost more than the models. Shared platforms and a common run team lower the cost of every pilot after the first.</li>`:`<li>Model and seat spend is the largest share. Route simple work to smaller models and watch seat utilization monthly.</li>`}${st.length?`<li>${esc(names(st))} ${st.length>1?"do":"does"} not earn back its run cost at production scale.</li>`:""}<li>Value counts ${S.a.real}% of saved time at ${fm(S.a.rate)} per hour. Change it under Assumptions.</li></ul>
+    </div>
+  </div>
+  <div class="road">
+    <div><div class="h">Days 1 to 30</div><h3>Decide and measure</h3><ul>${plan1.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div><div class="h">Days 31 to 60</div><h3>Fix foundations</h3><ul>${plan2.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div><div class="h">Days 61 to 90</div><h3>Scale with guardrails</h3><ul>${plan3.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  </div>
+  <p class="fine">Estimates at production scale from the answers given, for discussion only. Value counts ${S.a.real}% of saved time at ${fm(S.a.rate)}/hour; support at ${fm(S.a.fte)} per FTE-year; model prices are US list per million tokens with ${S.a.ovh}% usage overhead. Scorecard dimensions map to the NIST AI Risk Management Framework functions. Prepared with the AI pilot-to-production review demo by Darin Hendrix.</p>`;
+  $("#dt").innerHTML=rows.map(r=>`<tr><td class="a">${r.i+1}. ${esc(r.n)}</td><td>${fm(r.c.model)}</td><td>${fm(r.c.seats)}</td><td>${fm(r.c.plat)}</td><td>${fm(r.c.people)}</td><td><b>${fm(r.c.cost)}</b></td><td>${fm(r.c.value)}</td><td>${fx(r.c.roi)}</td></tr>`).join("")+`<tr><td class="a">Total</td><td>${fm(rows.reduce((a,r)=>a+r.c.model,0))}</td><td>${fm(rows.reduce((a,r)=>a+r.c.seats,0))}</td><td>${fm(tot.plat)}</td><td>${fm(tot.people)}</td><td><b>${fm(tot.cost)}</b></td><td>${fm(tot.value)}</td><td>${tot.cost?fx(tot.value/tot.cost):"–"}</td></tr>`;
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+/* events */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){go(+g.dataset.go);return}
+  const s=e.target.closest("[data-s]");if(s){const x=SAMPLES[+s.dataset.s];S.a=JSON.parse(JSON.stringify(DEF));S.p=x.mk();$("#org").value=x.t;go(4);toast("Sample loaded: "+x.t);return}
+  const rm=e.target.closest("[data-rm]");if(rm){S.p=S.p.filter(p=>p.id!==+rm.dataset.rm);renderPilots();return}
+});
+$("#add").addEventListener("click",()=>{if(S.p.length<8){S.p.push(newPilot("rag"));renderPilots();const l=document.querySelectorAll(".pcard");l[l.length-1].querySelector("input").focus()}});
+$("#plist").addEventListener("input",e=>{
+  const c=e.target.closest(".pcard");if(!c)return;const p=S.p.find(x=>x.id===+c.dataset.p);const f=e.target.id.split("_")[1];
+  if(f==="name")p.name=e.target.value;
+  else if(f==="hs")p.hs=e.target.checked;
+  else if(f==="tier")p.tier=e.target.value;
+  else if(f!=="type")p[f]=num(e.target.value,0);
+  updLive(p);
+});
+$("#plist").addEventListener("change",e=>{
+  const c=e.target.closest(".pcard");if(!c)return;const p=S.p.find(x=>x.id===+c.dataset.p);
+  if(e.target.id.endsWith("_type")){const T=TYPES[e.target.value];Object.assign(p,{type:e.target.value,vol:T.vol,tier:T.tier||"mid",tin:T.tin||0,tout:T.tout||0,mins:T.mins,plat:T.plat,fte:T.fte,hs:!!T.hs,seat:S.a.seat});renderPilots()}
+  if(e.target.id.endsWith("_hs"))p.hs=e.target.checked;
+});
+$("#sclist").addEventListener("change",e=>{
+  const m=/^s(\d+)_(\w+)$/.exec(e.target.name||"");if(!m)return;const p=S.p.find(x=>x.id===+m[1]);if(p){p.sc[m[2]]=e.target.value;scProg()}
+});
+$("#p3").addEventListener("input",e=>{
+  const id=e.target.id,A=S.a;
+  if(["rate","real","fte","ovh","seat"].includes(id))A[id]=num(e.target.value,DEF[id]);
+  const m=/^t_(\w+)_(i|o)$/.exec(id);if(m)A.tiers[m[1]][m[2]]=num(e.target.value,DEF.tiers[m[1]][m[2]]);
+});
+$("#samples").innerHTML=SAMPLES.map((s,i)=>`<button data-s="${i}"><b>${esc(s.t)}</b><span>${esc(s.d)}</span></button>`).join("");
+$("#print").addEventListener("click",()=>window.print());
+$("#reset").addEventListener("click",()=>{S.a=JSON.parse(JSON.stringify(DEF));S.p=[newPilot("seats"),newPilot("rag")];$("#org").value="";$("#by").value="";go(0)});
+S.p=[newPilot("seats"),newPilot("rag")];
+go(0);
+})();
+</script>
+</body>
+</html>
